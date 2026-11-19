@@ -1,0 +1,223 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{711C07B0-CBA2-43DD-AB50-9055E7D59664}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>logo.ico</ApplicationIcon>
+    <RootNamespace>cuenca_boutique</RootNamespace>
+    <AssemblyName>cuenca_boutique</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="FrmConnexion.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmConnexion.Designer.cs">
+      <DependentUpon>FrmConnexion.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmDemarrage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmDemarrage.Designer.cs">
+      <DependentUpon>FrmDemarrage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmListeCategorie.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmListeCategorie.Designer.cs">
+      <DependentUpon>FrmListeCategorie.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmListeProduits.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmListeProduits.Designer.cs">
+      <DependentUpon>FrmListeProduits.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmListeClients.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmListeClients.Designer.cs">
+      <DependentUpon>FrmListeClients.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmAjoutClient.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmAjoutClient.Designer.cs">
+      <DependentUpon>FrmAjoutClient.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmAjoutProduit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmAjoutProduit.Designer.cs">
+      <DependentUpon>FrmAjoutProduit.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmAjoutCategorie.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmAjoutCategorie.Designer.cs">
+      <DependentUpon>FrmAjoutCategorie.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmListeFournisseurs.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmListeFournisseurs.Designer.cs">
+      <DependentUpon>FrmListeFournisseurs.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmAjoutFournisseur.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmAjoutFournisseur.Designer.cs">
+      <DependentUpon>FrmAjoutFournisseur.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmListeUtilisateurs.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmListeUtilisateurs.Designer.cs">
+      <DependentUpon>FrmListeUtilisateurs.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmGestionCommandes.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmGestionCommandes.Designer.cs">
+      <DependentUpon>FrmGestionCommandes.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmSelectionClient.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmSelectionClient.Designer.cs">
+      <DependentUpon>FrmSelectionClient.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmAjoutLigneCommande.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmAjoutLigneCommande.Designer.cs">
+      <DependentUpon>FrmAjoutLigneCommande.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmRechercheAvancee.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmRechercheAvancee.Designer.cs">
+      <DependentUpon>FrmRechercheAvancee.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GestionInterface.cs" />
+    <Compile Include="Session.cs" />
+    <Compile Include="Droits.cs" />
+    <Compile Include="PdfSimple.cs" />
+    <Compile Include="RecapitulatifCommandePdf.cs" />
+    <Compile Include="FrmCommandesClient.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmCommandesClient.Designer.cs">
+      <DependentUpon>FrmCommandesClient.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmHistoriquePrix.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmHistoriquePrix.Designer.cs">
+      <DependentUpon>FrmHistoriquePrix.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ThemeTechDefense.cs" />
+    <Compile Include="ControlesTechDefense.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmInscription.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmInscription.Designer.cs">
+      <DependentUpon>FrmInscription.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="FrmConnexion.resx">
+      <DependentUpon>FrmConnexion.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmDemarrage.resx">
+      <DependentUpon>FrmDemarrage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmListeCategorie.resx">
+      <DependentUpon>FrmListeCategorie.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmListeProduits.resx">
+      <DependentUpon>FrmListeProduits.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmListeClients.resx">
+      <DependentUpon>FrmListeClients.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmAjoutClient.resx">
+      <DependentUpon>FrmAjoutClient.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmAjoutProduit.resx">
+      <DependentUpon>FrmAjoutProduit.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmInscription.resx">
+      <DependentUpon>FrmInscription.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <Content Include="logo.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GestionBD\GestionBD.csproj">
+      <Project>{1f1a898b-b622-4d19-9e09-8fbfd21f2d04}</Project>
+      <Name>GestionBD</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

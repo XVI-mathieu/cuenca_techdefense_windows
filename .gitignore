@@ -1,0 +1,13 @@
+﻿# Visual Studio / compilation
+.vs/
+bin/
+obj/
+packages/
+*.user
+# Copies de sauvegarde, fichiers Word et fichiers temporaires
+_sauvegarde_*/
+*.docx
+~$*
+# Installateur : seuls les scripts sont versionnés, pas les fichiers compilés
+Installateur/Fichiers/
+Installateur/Sortie/

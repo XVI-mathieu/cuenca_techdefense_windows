@@ -1,0 +1,25 @@
+TECHDEFENSE BACK OFFICE
+=======================
+
+Application Windows de gestion de la boutique TechDefense :
+produits, catégories, fournisseurs, clients, commandes et utilisateurs.
+
+Avant la première utilisation
+  1. Démarrez WampServer (ou XAMPP) : MySQL doit tourner.
+  2. Importez le script sql\cuenca_techdefense.sql dans phpMyAdmin
+     (crée la base « cuenca_techdefense » avec des données d'exemple).
+  3. Lancez « TechDefense Back Office » et connectez-vous
+     (compte administrateur d'exemple : admin / admin123 - à changer).
+
+Rôles et droits (multi-connexions)
+  lecteur       : consultation et recherche seulement (compte MySQL td_lecteur, SELECT uniquement).
+  gestionnaire  : catalogue, clients, commandes, PDF (compte MySQL td_gestionnaire, pas d'accès en écriture aux utilisateurs).
+  admin         : tout, y compris la gestion des utilisateurs (compte MySQL td_admin).
+  À la connexion, l'application se reconnecte à MySQL avec le compte du rôle ; le titre de la fenêtre l'indique.
+  Au premier lancement (compte MySQL de connexion avec les droits nécessaires, root en local), l'application crée
+  les comptes td_*, les procédures stockées, la fonction fn_total_commande et les triggers de la base.
+
+Base sur un autre serveur
+  Menu Démarrer > TechDefense > « Réglages de connexion MySQL » :
+  modifiez serveur, base, utilisateur et motdepasse, puis relancez l'application.
+  Ce fichier est conservé lors des mises à jour et de la désinstallation.
