@@ -1,4 +1,4 @@
-; Script Inno Setup - installateur de l'application Windows TechDefense (back-office)
+﻿; Script Inno Setup - installateur de l'application Windows TechDefense (back-office)
 #define MyAppName "TechDefense Back Office"
 #define MyAppVersion "1.2"
 #define MyAppPublisher "Mathieu Cuenca"
@@ -35,7 +35,7 @@ Source: "{#BinDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "logo.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "LISEZ-MOI.txt"; DestDir: "{app}"; Flags: ignoreversion isreadme
 ; script de la base, à importer dans MySQL (phpMyAdmin) avant la première utilisation
-Source: "..\cuenca_techdefense.sql"; DestDir: "{app}\sql"; Flags: ignoreversion
+Source: "..\BaseDeDonnees\cuenca_techdefense.sql"; DestDir: "{app}\sql"; Flags: ignoreversion
 ; réglages de connexion MySQL : créés une seule fois, jamais écrasés ni supprimés (mot de passe éventuel)
 Source: "connexion.ini"; DestDir: "{userappdata}\TechDefense"; Flags: onlyifdoesntexist uninsneveruninstall
 

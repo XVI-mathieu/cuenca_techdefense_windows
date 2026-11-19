@@ -73,16 +73,16 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="GestionBoutique.cs" />
-    <Compile Include="GestionCategorie.cs" />
-    <Compile Include="GestionProduits.cs" />
-    <Compile Include="GestionUtilisateurs.cs" />
-    <Compile Include="GestionUtilisateursAdmin.cs" />
-    <Compile Include="GestionFournisseurs.cs" />
-    <Compile Include="GestionCommandes.cs" />
-    <Compile Include="GestionClients.cs" />
-    <Compile Include="MysqlConfig.cs" />
-    <Compile Include="ObjetsServeur.cs" />
+    <Compile Include="Connexion\GestionBoutique.cs" />
+    <Compile Include="Tables\GestionCategorie.cs" />
+    <Compile Include="Tables\GestionProduits.cs" />
+    <Compile Include="Tables\GestionUtilisateurs.cs" />
+    <Compile Include="Tables\GestionUtilisateursAdmin.cs" />
+    <Compile Include="Tables\GestionFournisseurs.cs" />
+    <Compile Include="Tables\GestionCommandes.cs" />
+    <Compile Include="Tables\GestionClients.cs" />
+    <Compile Include="Connexion\MysqlConfig.cs" />
+    <Compile Include="Serveur\ObjetsServeur.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

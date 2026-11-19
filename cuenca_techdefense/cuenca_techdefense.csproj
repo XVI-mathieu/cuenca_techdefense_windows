@@ -47,147 +47,147 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="FrmConnexion.cs">
+    <Compile Include="Formulaires\Utilisateurs\FrmConnexion.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmConnexion.Designer.cs">
+    <Compile Include="Formulaires\Utilisateurs\FrmConnexion.Designer.cs">
       <DependentUpon>FrmConnexion.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmDemarrage.cs">
+    <Compile Include="Formulaires\FrmDemarrage.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmDemarrage.Designer.cs">
+    <Compile Include="Formulaires\FrmDemarrage.Designer.cs">
       <DependentUpon>FrmDemarrage.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmListeCategorie.cs">
+    <Compile Include="Formulaires\Produits\FrmListeCategorie.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmListeCategorie.Designer.cs">
+    <Compile Include="Formulaires\Produits\FrmListeCategorie.Designer.cs">
       <DependentUpon>FrmListeCategorie.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmListeProduits.cs">
+    <Compile Include="Formulaires\Produits\FrmListeProduits.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmListeProduits.Designer.cs">
+    <Compile Include="Formulaires\Produits\FrmListeProduits.Designer.cs">
       <DependentUpon>FrmListeProduits.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmListeClients.cs">
+    <Compile Include="Formulaires\Clients\FrmListeClients.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmListeClients.Designer.cs">
+    <Compile Include="Formulaires\Clients\FrmListeClients.Designer.cs">
       <DependentUpon>FrmListeClients.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmAjoutClient.cs">
+    <Compile Include="Formulaires\Clients\FrmAjoutClient.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmAjoutClient.Designer.cs">
+    <Compile Include="Formulaires\Clients\FrmAjoutClient.Designer.cs">
       <DependentUpon>FrmAjoutClient.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmAjoutProduit.cs">
+    <Compile Include="Formulaires\Produits\FrmAjoutProduit.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmAjoutProduit.Designer.cs">
+    <Compile Include="Formulaires\Produits\FrmAjoutProduit.Designer.cs">
       <DependentUpon>FrmAjoutProduit.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmAjoutCategorie.cs">
+    <Compile Include="Formulaires\Produits\FrmAjoutCategorie.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmAjoutCategorie.Designer.cs">
+    <Compile Include="Formulaires\Produits\FrmAjoutCategorie.Designer.cs">
       <DependentUpon>FrmAjoutCategorie.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmListeFournisseurs.cs">
+    <Compile Include="Formulaires\Fournisseurs\FrmListeFournisseurs.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmListeFournisseurs.Designer.cs">
+    <Compile Include="Formulaires\Fournisseurs\FrmListeFournisseurs.Designer.cs">
       <DependentUpon>FrmListeFournisseurs.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmAjoutFournisseur.cs">
+    <Compile Include="Formulaires\Fournisseurs\FrmAjoutFournisseur.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmAjoutFournisseur.Designer.cs">
+    <Compile Include="Formulaires\Fournisseurs\FrmAjoutFournisseur.Designer.cs">
       <DependentUpon>FrmAjoutFournisseur.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmListeUtilisateurs.cs">
+    <Compile Include="Formulaires\Utilisateurs\FrmListeUtilisateurs.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmListeUtilisateurs.Designer.cs">
+    <Compile Include="Formulaires\Utilisateurs\FrmListeUtilisateurs.Designer.cs">
       <DependentUpon>FrmListeUtilisateurs.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmGestionCommandes.cs">
+    <Compile Include="Formulaires\Commandes\FrmGestionCommandes.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmGestionCommandes.Designer.cs">
+    <Compile Include="Formulaires\Commandes\FrmGestionCommandes.Designer.cs">
       <DependentUpon>FrmGestionCommandes.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmSelectionClient.cs">
+    <Compile Include="Formulaires\Clients\FrmSelectionClient.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmSelectionClient.Designer.cs">
+    <Compile Include="Formulaires\Clients\FrmSelectionClient.Designer.cs">
       <DependentUpon>FrmSelectionClient.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmAjoutLigneCommande.cs">
+    <Compile Include="Formulaires\Commandes\FrmAjoutLigneCommande.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmAjoutLigneCommande.Designer.cs">
+    <Compile Include="Formulaires\Commandes\FrmAjoutLigneCommande.Designer.cs">
       <DependentUpon>FrmAjoutLigneCommande.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmRechercheAvancee.cs">
+    <Compile Include="Formulaires\Produits\FrmRechercheAvancee.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmRechercheAvancee.Designer.cs">
+    <Compile Include="Formulaires\Produits\FrmRechercheAvancee.Designer.cs">
       <DependentUpon>FrmRechercheAvancee.cs</DependentUpon>
     </Compile>
-    <Compile Include="GestionInterface.cs" />
-    <Compile Include="Session.cs" />
-    <Compile Include="Droits.cs" />
-    <Compile Include="PdfSimple.cs" />
-    <Compile Include="RecapitulatifCommandePdf.cs" />
-    <Compile Include="FrmCommandesClient.cs">
+    <Compile Include="Interface\GestionInterface.cs" />
+    <Compile Include="Securite\Session.cs" />
+    <Compile Include="Securite\Droits.cs" />
+    <Compile Include="Pdf\PdfSimple.cs" />
+    <Compile Include="Pdf\RecapitulatifCommandePdf.cs" />
+    <Compile Include="Formulaires\Clients\FrmCommandesClient.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmCommandesClient.Designer.cs">
+    <Compile Include="Formulaires\Clients\FrmCommandesClient.Designer.cs">
       <DependentUpon>FrmCommandesClient.cs</DependentUpon>
     </Compile>
-    <Compile Include="FrmHistoriquePrix.cs">
+    <Compile Include="Formulaires\Produits\FrmHistoriquePrix.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmHistoriquePrix.Designer.cs">
+    <Compile Include="Formulaires\Produits\FrmHistoriquePrix.Designer.cs">
       <DependentUpon>FrmHistoriquePrix.cs</DependentUpon>
     </Compile>
-    <Compile Include="ThemeTechDefense.cs" />
-    <Compile Include="ControlesTechDefense.cs">
+    <Compile Include="Interface\ThemeTechDefense.cs" />
+    <Compile Include="Interface\ControlesTechDefense.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmInscription.cs">
+    <Compile Include="Formulaires\Utilisateurs\FrmInscription.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="FrmInscription.Designer.cs">
+    <Compile Include="Formulaires\Utilisateurs\FrmInscription.Designer.cs">
       <DependentUpon>FrmInscription.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <EmbeddedResource Include="FrmConnexion.resx">
+    <EmbeddedResource Include="Formulaires\Utilisateurs\FrmConnexion.resx">
       <DependentUpon>FrmConnexion.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FrmDemarrage.resx">
+    <EmbeddedResource Include="Formulaires\FrmDemarrage.resx">
       <DependentUpon>FrmDemarrage.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FrmListeCategorie.resx">
+    <EmbeddedResource Include="Formulaires\Produits\FrmListeCategorie.resx">
       <DependentUpon>FrmListeCategorie.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FrmListeProduits.resx">
+    <EmbeddedResource Include="Formulaires\Produits\FrmListeProduits.resx">
       <DependentUpon>FrmListeProduits.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FrmListeClients.resx">
+    <EmbeddedResource Include="Formulaires\Clients\FrmListeClients.resx">
       <DependentUpon>FrmListeClients.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FrmAjoutClient.resx">
+    <EmbeddedResource Include="Formulaires\Clients\FrmAjoutClient.resx">
       <DependentUpon>FrmAjoutClient.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FrmAjoutProduit.resx">
+    <EmbeddedResource Include="Formulaires\Produits\FrmAjoutProduit.resx">
       <DependentUpon>FrmAjoutProduit.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="FrmInscription.resx">
+    <EmbeddedResource Include="Formulaires\Utilisateurs\FrmInscription.resx">
       <DependentUpon>FrmInscription.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">

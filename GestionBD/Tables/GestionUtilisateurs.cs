@@ -55,7 +55,7 @@ namespace GestionBD.MySQL
 
         /// <summary>
         /// Vérifie les identifiants de l'utilisateur dans la base de données.
-        /// Retourne null si login/mot de passe incorrects,
+        /// Retourne null si login/mot de passe incorrects ou si le compte est celui d'un client (accès réservé aux employés),
         /// sinon retourne la ligne de l'utilisateur (avec le champ isAdmin).
         /// </summary>
         /// <param name="login">Login saisi par l'utilisateur</param>
@@ -64,7 +64,7 @@ namespace GestionBD.MySQL
         public static DataRow seConnecter(string login, string motDePasse)
         {
             DataTable dt = GestionBoutique.getTuplesRequeteSelect(
-                "SELECT * FROM utilisateur WHERE login = @login AND passe = @passe",
+                "SELECT * FROM utilisateur WHERE login = @login AND passe = @passe AND typeCompte = 'employe'",
                 "ConnexionUtilisateur",
                 GestionBoutique.param("@login", login),
                 GestionBoutique.param("@passe", hashSHA1(motDePasse)));
