@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TechDefense Back Office — Application Windows C# WinForms</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Présentation du back office TechDefense : application de bureau C# WinForms connectée à MySQL pour gérer produits, clients et commandes. Projet BTS SIO SLAM de Mathieu Cuenca.">
+<style>
+  :root { --bleu:#1a1a8c; --bleu-fonce:#0d0d4d; --bleu-clair:#dfe5f8; --rouge:#e10600; --texte:#222a3a; --fond:#f2f4fb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: var(--texte); background: var(--fond); line-height: 1.6; }
+  a { color: var(--bleu); }
+  header.hero { background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu)); color: #fff; padding: 56px 20px 64px; text-align: center; border-bottom: 4px solid var(--rouge); }
+  header.hero img { width: 92px; height: 92px; object-fit: cover; border-radius: 50%; border: 3px solid #fff; background: #fff; }
+  header.hero h1 { font-size: 2.2rem; margin: 18px 0 8px; }
+  header.hero p { max-width: 720px; margin: 0 auto; opacity: .92; font-size: 1.08rem; }
+  .badges { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .badges span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 4px 14px; font-size: .9rem; }
+  .actions { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 600; background: #fff; color: var(--bleu); }
+  .btn.contour { background: transparent; color: #fff; border: 2px solid #fff; }
+  main { max-width: 980px; margin: 0 auto; padding: 36px 18px 20px; }
+  section { background: #fff; border: 1px solid var(--bleu-clair); border-top: 4px solid var(--bleu); border-radius: 6px; padding: 24px 26px; margin-bottom: 26px; box-shadow: 0 2px 8px rgba(13,13,77,.06); }
+  h2 { color: var(--bleu); font-size: 1.4rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--bleu-clair); }
+  h3 { margin: 18px 0 6px; font-size: 1.05rem; color: var(--bleu-fonce); }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .96rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--bleu-clair); vertical-align: top; }
+  th { background: var(--bleu-clair); color: var(--bleu-fonce); }
+  code { background: #eef1fb; padding: 1px 6px; border-radius: 4px; font-size: .92em; }
+  pre { background: #10133a; color: #e6e9ff; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font-size: .88rem; line-height: 1.5; margin-top: 10px; }
+  ul, ol { padding-left: 22px; margin-top: 6px; }
+  li { margin: 3px 0; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 10px; }
+  .carte { background: var(--fond); border: 1px solid var(--bleu-clair); border-radius: 6px; padding: 14px 16px; }
+  .carte b { display: block; color: var(--bleu); margin-bottom: 4px; }
+  figure { margin-top: 12px; text-align: center; }
+  figure img { max-width: 100%; height: auto; border: 1px solid var(--bleu-clair); border-radius: 6px; background: #fff; }
+  figcaption { font-size: .88rem; color: #5a6480; margin-top: 6px; }
+  .note { background: #fff8e1; border: 1px solid #f0c040; border-radius: 6px; padding: 10px 14px; margin-top: 12px; font-size: .95rem; }
+  footer { text-align: center; padding: 22px 14px 40px; color: #5a6480; font-size: .92rem; }
+  @media (max-width: 600px) { header.hero h1 { font-size: 1.6rem; } section { padding: 18px 16px; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="Images/logo.jpg" alt="Logo TechDefense">
+  <h1>TechDefense — Back Office</h1>
+  <p>Application de bureau <strong>C# WinForms</strong> qui gère le catalogue, les clients, les commandes et les comptes de la boutique en ligne TechDefense, à partir d'une base <strong>MySQL</strong> partagée avec le site web.</p>
+  <div class="badges"><span>C#</span><span>.NET Framework 4.7.2</span><span>WinForms</span><span>MySQL</span><span>Inno Setup</span></div>
+  <div class="actions">
+    <a class="btn" href="https://github.com/XVI-mathieu/cuenca_techdefense_windows">Code source sur GitHub</a>
+    <a class="btn contour" href="https://xvi-mathieu.github.io/cuenca_techdefense_web/">Voir la boutique web</a>
+  </div>
+</header>
+
+<main>
+
+<section id="fonctionnalites">
+  <h2>Fonctionnalités</h2>
+  <table>
+    <tr><th>Domaine</th><th>Ce que permet l'application</th></tr>
+    <tr><td>Produits</td><td>Liste, ajout, modification, suppression, recherche avancée, historique des prix</td></tr>
+    <tr><td>Catégories</td><td>Liste et ajout</td></tr>
+    <tr><td>Fournisseurs</td><td>Liste et ajout</td></tr>
+    <tr><td>Clients</td><td>Liste, ajout, sélection, consultation des commandes d'un client</td></tr>
+    <tr><td>Commandes</td><td>Création, lignes de commande, gestion et suivi</td></tr>
+    <tr><td>PDF</td><td>Récapitulatif de commande généré sans bibliothèque externe</td></tr>
+    <tr><td>Utilisateurs</td><td>Connexion, inscription, liste et gestion des rôles (réservée à l'administrateur)</td></tr>
+  </table>
+</section>
+
+<section id="roles">
+  <h2>Rôles et droits</h2>
+  <p>L'accès est réservé aux employés. Les droits sont appliqués <strong>deux fois</strong> : dans l'interface (les boutons d'écriture sont masqués) et par le compte MySQL du rôle.</p>
+  <div class="grille">
+    <div class="carte"><b>lecteur</b>Consultation et recherche seulement. Compte MySQL en <code>SELECT</code> uniquement.</div>
+    <div class="carte"><b>gestionnaire</b>Catalogue, clients, commandes et PDF.</div>
+    <div class="carte"><b>admin</b>Tout, y compris la gestion des utilisateurs.</div>
+  </div>
+  <p style="margin-top:12px">À la connexion, l'application se reconnecte à MySQL avec le compte du rôle. Au premier lancement, elle crée les comptes MySQL, les procédures stockées, la fonction <code>fn_total_commande</code> et les triggers de la base.</p>
+</section>
+
+<section id="architecture">
+  <h2>Architecture</h2>
+  <pre>cuenca_techdefense.sln
+├── cuenca_techdefense/    Application WinForms (interface)
+│   ├── Formulaires/       Fenêtres par domaine : Clients, Commandes, Fournisseurs, Produits, Utilisateurs
+│   ├── Interface/         Thème et contrôles personnalisés TechDefense
+│   ├── Pdf/               Générateur de PDF et récapitulatif de commande
+│   └── Securite/          Session (utilisateur connecté) et Droits (adaptation au rôle)
+├── GestionBD/             Bibliothèque d'accès aux données (MySqlConnector)
+│   ├── Connexion/         Connexion MySQL et réglages
+│   ├── Tables/            Une classe de gestion par table
+│   └── Serveur/           Objets côté serveur (comptes, procédures, triggers)
+├── BaseDeDonnees/         Script SQL de création avec données d'exemple
+└── Installateur/          Script Inno Setup et réglages de connexion</pre>
+  <p style="margin-top:10px">Le projet sépare l'interface (<code>cuenca_techdefense</code>) de l'accès aux données (<code>GestionBD</code>) : plus de 3 900 lignes de C# écrites à la main, hors code généré par les designers.</p>
+</section>
+
+<section id="base">
+  <h2>Base de données</h2>
+  <p>La base <code>cuenca_techdefense</code> compte 7 tables : <code>categorie</code>, <code>fournisseur</code>, <code>produit</code>, <code>client</code>, <code>commande</code>, <code>lignedecommande</code> et <code>utilisateur</code>. Elle est partagée avec la boutique web PHP.</p>
+  <figure>
+    <img src="Images/schema_relationnel.png" alt="Schéma relationnel de la base TechDefense" loading="lazy">
+    <figcaption>Schéma relationnel de la base de données</figcaption>
+  </figure>
+</section>
+
+<section id="installation">
+  <h2>Installation et compilation</h2>
+  <h3>Utiliser l'application</h3>
+  <ol>
+    <li>Démarrer WampServer ou XAMPP (MySQL doit tourner).</li>
+    <li>Importer <code>BaseDeDonnees/cuenca_techdefense.sql</code> dans phpMyAdmin.</li>
+    <li>Lancer l'application et se connecter avec un compte employé (voir <code>Installateur/LISEZ-MOI.txt</code>).</li>
+  </ol>
+  <h3>Compiler le projet</h3>
+  <ol>
+    <li>Ouvrir <code>cuenca_techdefense.sln</code> dans Visual Studio, restaurer les paquets NuGet, puis compiler.</li>
+    <li>Pour l'installateur : installer Inno Setup 6 et lancer <code>compiler_installateur.bat</code>.</li>
+  </ol>
+  <div class="note">Cette page est une présentation statique : une application Windows ne peut pas s'exécuter dans le navigateur. Le code source et le script d'installation sont dans le dépôt GitHub.</div>
+</section>
+
+</main>
+
+<footer>
+  TechDefense Back Office · version 1.2 · Projet de BTS SIO option SLAM · <strong>Mathieu Cuenca</strong> ·
+  <a href="https://github.com/XVI-mathieu">GitHub</a>
+</footer>
+
+</body>
+</html>
