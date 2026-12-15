@@ -1,134 +1,358 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<title>TechDefense Back Office — Application Windows C# WinForms</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Présentation du back office TechDefense : application de bureau C# WinForms connectée à MySQL pour gérer produits, clients et commandes. Projet BTS SIO SLAM de Mathieu Cuenca.">
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TechDefense Back Office — application Windows C#</title>
+<meta name="description" content="Présentation et démo interactive du back office TechDefense : application de bureau C# WinForms connectée à MySQL, avec trois rôles et des droits appliqués côté interface et côté base. Projet BTS SIO SLAM de Mathieu Cuenca.">
+<meta name="theme-color" content="#2d49d6">
+<link rel="icon" href="Images/logo_techdefense.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-  :root { --bleu:#1a1a8c; --bleu-fonce:#0d0d4d; --bleu-clair:#dfe5f8; --rouge:#e10600; --texte:#222a3a; --fond:#f2f4fb; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: var(--texte); background: var(--fond); line-height: 1.6; }
-  a { color: var(--bleu); }
-  header.hero { background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu)); color: #fff; padding: 56px 20px 64px; text-align: center; border-bottom: 4px solid var(--rouge); }
-  header.hero img { width: 92px; height: 92px; object-fit: cover; border-radius: 50%; border: 3px solid #fff; background: #fff; }
-  header.hero h1 { font-size: 2.2rem; margin: 18px 0 8px; }
-  header.hero p { max-width: 720px; margin: 0 auto; opacity: .92; font-size: 1.08rem; }
-  .badges { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .badges span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 4px 14px; font-size: .9rem; }
-  .actions { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 10px 22px; border-radius: 6px; text-decoration: none; font-weight: 600; background: #fff; color: var(--bleu); }
-  .btn.contour { background: transparent; color: #fff; border: 2px solid #fff; }
-  main { max-width: 980px; margin: 0 auto; padding: 36px 18px 20px; }
-  section { background: #fff; border: 1px solid var(--bleu-clair); border-top: 4px solid var(--bleu); border-radius: 6px; padding: 24px 26px; margin-bottom: 26px; box-shadow: 0 2px 8px rgba(13,13,77,.06); }
-  h2 { color: var(--bleu); font-size: 1.4rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--bleu-clair); }
-  h3 { margin: 18px 0 6px; font-size: 1.05rem; color: var(--bleu-fonce); }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .96rem; }
-  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--bleu-clair); vertical-align: top; }
-  th { background: var(--bleu-clair); color: var(--bleu-fonce); }
-  code { background: #eef1fb; padding: 1px 6px; border-radius: 4px; font-size: .92em; }
-  pre { background: #10133a; color: #e6e9ff; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font-size: .88rem; line-height: 1.5; margin-top: 10px; }
-  ul, ol { padding-left: 22px; margin-top: 6px; }
-  li { margin: 3px 0; }
-  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 10px; }
-  .carte { background: var(--fond); border: 1px solid var(--bleu-clair); border-radius: 6px; padding: 14px 16px; }
-  .carte b { display: block; color: var(--bleu); margin-bottom: 4px; }
-  figure { margin-top: 12px; text-align: center; }
-  figure img { max-width: 100%; height: auto; border: 1px solid var(--bleu-clair); border-radius: 6px; background: #fff; }
-  figcaption { font-size: .88rem; color: #5a6480; margin-top: 6px; }
-  .note { background: #fff8e1; border: 1px solid #f0c040; border-radius: 6px; padding: 10px 14px; margin-top: 12px; font-size: .95rem; }
-  footer { text-align: center; padding: 22px 14px 40px; color: #5a6480; font-size: .92rem; }
-  @media (max-width: 600px) { header.hero h1 { font-size: 1.6rem; } section { padding: 18px 16px; } }
-</style>
-</head>
-<body>
+[hidden]{display:none !important}
+:root{
+  --bg:#edf0f6; --surface:#ffffff; --surface2:#f5f7fb; --ink:#121a2b; --muted:#566178; --line:#d7ddea;
+  --accent:#2d49d6; --accent-ink:#ffffff; --accent-soft:#e3e8fc;
+  --good:#17784f; --good-bg:#dcf2e8; --bad:#b4372a; --bad-bg:#fbe2de; --warn:#8a5a00; --warn-bg:#fdf0d2;
+  --tag-l:40%; --shadow:0 1px 2px rgba(18,26,43,.06),0 8px 24px rgba(18,26,43,.05);
+  --fd:'Space Grotesk','Segoe UI',system-ui,sans-serif; --fb:'Inter','Segoe UI',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d121b; --surface:#151c29; --surface2:#1a2333; --ink:#e8edf7; --muted:#9ba8bf; --line:#2a3548;
+  --accent:#93a6ff; --accent-ink:#0d121b; --accent-soft:#222c4d;
+  --good:#62d6a3; --good-bg:#12362a; --bad:#ff9183; --bad-bg:#3a1c18; --warn:#f0c15a; --warn-bg:#3a2e12;
+  --tag-l:68%; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d121b; --surface:#151c29; --surface2:#1a2333; --ink:#e8edf7; --muted:#9ba8bf; --line:#2a3548;
+  --accent:#93a6ff; --accent-ink:#0d121b; --accent-soft:#222c4d;
+  --good:#62d6a3; --good-bg:#12362a; --bad:#ff9183; --bad-bg:#3a1c18; --warn:#f0c15a; --warn-bg:#3a2e12;
+  --tag-l:68%; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--fb);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto;padding-block:18px 56px}
+h1,h2,h3{font-family:var(--fd);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding-bottom:14px}
+.brand{font:700 20px/1 var(--fd);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.brand small{font:500 11px var(--fm);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.navbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:7px 14px;border-radius:7px;font-weight:500;color:var(--muted)}
+nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.label{font:500 11px/1 var(--fm);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;font-weight:500;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 11px var(--fm);letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:hsl(var(--h,215) 60% 50% / .14);color:hsl(var(--h,215) 55% var(--tag-l))}
+.dot{width:10px;height:10px;border-radius:50%;background:hsl(var(--h,215) 62% var(--tag-l));flex:none;margin-top:6px}
+.stats{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:1px;background:var(--line);overflow:hidden}
+.stats>div{background:var(--surface);padding:16px 18px;min-width:0}
+.stats .big{font:700 32px/1.1 var(--fd);font-variant-numeric:tabular-nums;margin-top:6px}
+.stats .go{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.intro{padding:18px 20px;margin-bottom:14px}
+.intro h1{font-size:26px;margin-bottom:6px}
+.intro p{margin:6px 0 0;color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.row b{font:600 16px/1.25 var(--fd);display:block}
+.row span.d{font-size:14px;color:var(--muted)}
+.row .chips{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+.setup{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding:16px 18px}
+.field{display:flex;flex-direction:column;gap:6px}
+select,input[type=search],input[type=text]{font:inherit;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:160px}
+.win{margin-top:14px;overflow:hidden}
+.titlebar{display:flex;align-items:center;gap:10px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;font:500 13px var(--fm)}
+.titlebar i{margin-left:auto;font-style:normal;opacity:.85}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--line);font:500 12px var(--fm);color:var(--muted)}
+.status b{color:var(--ink)}
+.tabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:1px solid transparent;border-bottom:0;background:none;padding:7px 14px;border-radius:8px 8px 0 0;color:var(--muted);font-weight:500}
+.tabs button[aria-selected="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);margin-bottom:-1px;position:relative}
+.pane{padding:14px 16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools .sp{margin-left:auto}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:500 11px var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface2)}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+td.act{text-align:right;display:flex;gap:6px;justify-content:flex-end}
+.alert{margin-top:12px;padding:10px 14px;border-radius:9px;font-size:14px;border:1px solid}
+.alert.ok{background:var(--good-bg);color:var(--good);border-color:var(--good)}
+.alert.err{background:var(--bad-bg);color:var(--bad);border-color:var(--bad);font-family:var(--fm);font-size:13px}
+.alert.info{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+pre{background:#10133a;color:#e6e9ff;padding:14px 16px;border-radius:10px;overflow-x:auto;font:13px/1.55 var(--fm);margin:10px 0 0}
+code{font-family:var(--fm);font-size:.9em;background:var(--accent-soft);padding:1px 6px;border-radius:5px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:stretch;margin-top:12px}
+.flow>div{padding:12px 14px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;font-size:14px}
+.flow b{display:block;font-family:var(--fd)}
+.flow .arrow{border:0;background:none;display:flex;align-items:center;color:var(--muted);padding:0}
+.steps{margin:8px 0 0;padding-left:20px}
+.steps li{margin:5px 0}
+figure{margin:12px 0 0;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
+@media (max-width:700px){.stats{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr}.flow .arrow{justify-content:center;transform:rotate(90deg)}.row{flex-wrap:wrap}.row .chips{margin-left:0;justify-content:flex-start}}
+</style></head>
+<body><div class="wrap">
 
-<header class="hero">
-  <img src="Images/logo.jpg" alt="Logo TechDefense">
-  <h1>TechDefense — Back Office</h1>
-  <p>Application de bureau <strong>C# WinForms</strong> qui gère le catalogue, les clients, les commandes et les comptes de la boutique en ligne TechDefense, à partir d'une base <strong>MySQL</strong> partagée avec le site web.</p>
-  <div class="badges"><span>C#</span><span>.NET Framework 4.7.2</span><span>WinForms</span><span>MySQL</span><span>Inno Setup</span></div>
-  <div class="actions">
-    <a class="btn" href="https://github.com/XVI-mathieu/cuenca_techdefense_windows">Code source sur GitHub</a>
-    <a class="btn contour" href="https://xvi-mathieu.github.io/cuenca_techdefense_web/">Voir la boutique web</a>
+<div class="top">
+  <div class="brand">🛡️ TechDefense <small>back office · application windows</small></div>
+  <div class="navbox">
+    <nav id="nav" aria-label="Sections">
+      <button data-v="presentation" aria-current="page">Présentation</button>
+      <button data-v="demo">Démo</button>
+      <button data-v="architecture">Architecture</button>
+      <button data-v="installer">Installer</button>
+    </nav>
+    <button class="btn small" id="theme" title="Changer de thème" aria-label="Changer de thème">◐</button>
   </div>
-</header>
+</div>
 
-<main>
-
-<section id="fonctionnalites">
-  <h2>Fonctionnalités</h2>
-  <table>
-    <tr><th>Domaine</th><th>Ce que permet l'application</th></tr>
-    <tr><td>Produits</td><td>Liste, ajout, modification, suppression, recherche avancée, historique des prix</td></tr>
-    <tr><td>Catégories</td><td>Liste et ajout</td></tr>
-    <tr><td>Fournisseurs</td><td>Liste et ajout</td></tr>
-    <tr><td>Clients</td><td>Liste, ajout, sélection, consultation des commandes d'un client</td></tr>
-    <tr><td>Commandes</td><td>Création, lignes de commande, gestion et suivi</td></tr>
-    <tr><td>PDF</td><td>Récapitulatif de commande généré sans bibliothèque externe</td></tr>
-    <tr><td>Utilisateurs</td><td>Connexion, inscription, liste et gestion des rôles (réservée à l'administrateur)</td></tr>
-  </table>
+<!-- ============ PRÉSENTATION ============ -->
+<section id="v-presentation">
+  <div class="panel intro">
+    <h1>Gérer la boutique depuis le bureau Windows</h1>
+    <p>Application <strong>C# WinForms</strong> qui sert de back office à la boutique en ligne TechDefense : catalogue, clients, commandes et comptes utilisateurs, sur la même base <strong>MySQL</strong> que le site web.</p>
+  </div>
+  <div class="panel stats">
+    <div class="go"><div><span class="label">Version</span><div class="big">1.2</div></div>
+      <div><a class="btn primary small" href="#" data-go="demo">Essayer la démo</a></div></div>
+    <div><span class="label">Rôles</span><div class="big">3</div></div>
+    <div><span class="label">Tables</span><div class="big">7</div></div>
+    <div><span class="label">Lignes C#</span><div class="big">4 000</div></div>
+  </div>
+  <div class="rows">
+    <div class="panel row" style="--h:215"><i class="dot"></i><div><b>Produits</b><span class="d">Liste, ajout, modification, suppression, recherche avancée et historique des prix.</span></div><div class="chips"><span class="chip">CRUD</span><span class="chip">Historique</span></div></div>
+    <div class="panel row" style="--h:160"><i class="dot"></i><div><b>Clients et fournisseurs</b><span class="d">Liste, ajout, sélection d'un client et consultation de ses commandes.</span></div><div class="chips"><span class="chip">Clients</span><span class="chip">Fournisseurs</span></div></div>
+    <div class="panel row" style="--h:35"><i class="dot"></i><div><b>Commandes et PDF</b><span class="d">Création avec lignes de commande, suivi, et récapitulatif PDF généré sans bibliothèque externe.</span></div><div class="chips"><span class="chip">Commandes</span><span class="chip">PDF</span></div></div>
+    <div class="panel row" style="--h:285"><i class="dot"></i><div><b>Utilisateurs et rôles</b><span class="d">Connexion, inscription, gestion des rôles réservée à l'administrateur. Les droits sont appliqués dans l'interface <em>et</em> par le compte MySQL du rôle.</span></div><div class="chips"><span class="chip">Sécurité</span><span class="chip">MySQL</span></div></div>
+  </div>
+  <p class="note">Une application Windows ne peut pas tourner dans le navigateur : l'onglet « Démo » en est une simulation fidèle sur des données d'exemple. Code complet : <a href="https://github.com/XVI-mathieu/cuenca_techdefense_windows">dépôt GitHub</a> · boutique web : <a href="https://xvi-mathieu.github.io/cuenca_techdefense_web/">vitrine</a>.</p>
 </section>
 
-<section id="roles">
-  <h2>Rôles et droits</h2>
-  <p>L'accès est réservé aux employés. Les droits sont appliqués <strong>deux fois</strong> : dans l'interface (les boutons d'écriture sont masqués) et par le compte MySQL du rôle.</p>
-  <div class="grille">
-    <div class="carte"><b>lecteur</b>Consultation et recherche seulement. Compte MySQL en <code>SELECT</code> uniquement.</div>
-    <div class="carte"><b>gestionnaire</b>Catalogue, clients, commandes et PDF.</div>
-    <div class="carte"><b>admin</b>Tout, y compris la gestion des utilisateurs.</div>
+<!-- ============ DÉMO ============ -->
+<section id="v-demo" hidden>
+  <div class="panel setup">
+    <div class="field"><label class="label" for="role">Rôle</label>
+      <select id="role"><option value="lecteur">lecteur</option><option value="gestionnaire" selected>gestionnaire</option><option value="admin">admin</option></select></div>
+    <button class="btn primary" id="connexion">Se connecter</button>
+    <span class="label" style="margin-left:auto">simulation · aucune donnée envoyée</span>
   </div>
-  <p style="margin-top:12px">À la connexion, l'application se reconnecte à MySQL avec le compte du rôle. Au premier lancement, elle crée les comptes MySQL, les procédures stockées, la fonction <code>fn_total_commande</code> et les triggers de la base.</p>
+  <div id="appwin" class="panel win" hidden>
+    <div class="titlebar"><span>TechDefense Back Office</span><i id="tb-role"></i></div>
+    <div class="status">
+      <span>Compte MySQL : <b id="st-compte"></b></span>
+      <span>Droits : <b id="st-droits"></b></span>
+      <button class="btn small" id="deco" style="margin-left:auto">Déconnexion</button>
+    </div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-t="produits" aria-selected="true">Produits</button>
+      <button role="tab" data-t="historique" aria-selected="false">Historique des prix</button>
+      <button role="tab" data-t="users" aria-selected="false" id="tab-users">Utilisateurs</button>
+    </div>
+    <div class="pane" id="p-produits">
+      <div class="tools">
+        <input type="search" id="q" placeholder="Rechercher un produit">
+        <select id="fcat"><option value="">Toutes les catégories</option></select>
+        <span class="sp"></span>
+        <button class="btn primary small" id="ajout" data-w="1">+ Ajouter un produit</button>
+        <button class="btn small" id="test-ecriture">🧪 Tester la protection MySQL</button>
+      </div>
+      <div class="tablewrap"><table><thead><tr><th>#</th><th>Produit</th><th>Catégorie</th><th class="num">Prix</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div id="msg"></div>
+    </div>
+    <div class="pane" id="p-historique" hidden>
+      <p class="note" style="margin-top:0">Chaque changement de prix est enregistré par un trigger MySQL (ancien prix, nouveau prix, auteur).</p>
+      <div class="tablewrap"><table><thead><tr><th>Produit</th><th class="num">Ancien</th><th class="num">Nouveau</th><th>Par</th></tr></thead><tbody id="th"></tbody></table></div>
+      <div id="th-vide" class="empty">Aucune modification pour l'instant. Modifiez un prix dans l'onglet Produits.</div>
+    </div>
+    <div class="pane" id="p-users" hidden>
+      <div class="tablewrap"><table><thead><tr><th>Login</th><th>Rôle</th><th>Compte MySQL</th></tr></thead><tbody>
+        <tr><td>direction</td><td><span class="chip" style="--h:285">admin</span></td><td>td_admin</td></tr>
+        <tr><td>magasin</td><td><span class="chip" style="--h:160">gestionnaire</span></td><td>td_gestionnaire</td></tr>
+        <tr><td>stagiaire</td><td><span class="chip" style="--h:215">lecteur</span></td><td>td_lecteur</td></tr>
+      </tbody></table></div>
+      <p class="note">Seul l'administrateur voit cet écran et peut changer le rôle d'un utilisateur. Comptes fictifs, sans mot de passe.</p>
+    </div>
+    <div style="padding:0 16px 14px"><button class="btn small" id="reset">↺ Réinitialiser les données</button></div>
+  </div>
+  <div id="demo-vide" class="panel empty" style="margin-top:14px">Choisissez un rôle puis cliquez sur « Se connecter ».</div>
 </section>
 
-<section id="architecture">
-  <h2>Architecture</h2>
-  <pre>cuenca_techdefense.sln
-├── cuenca_techdefense/    Application WinForms (interface)
-│   ├── Formulaires/       Fenêtres par domaine : Clients, Commandes, Fournisseurs, Produits, Utilisateurs
-│   ├── Interface/         Thème et contrôles personnalisés TechDefense
+<!-- ============ ARCHITECTURE ============ -->
+<section id="v-architecture" hidden>
+  <div class="panel intro">
+    <h1>Trois couches, deux niveaux de contrôle</h1>
+    <div class="flow">
+      <div><b>Interface</b>WinForms : fenêtres par domaine, thème TechDefense, droits qui masquent les boutons.</div><div class="arrow">→</div>
+      <div><b>GestionBD</b>Bibliothèque d'accès aux données (MySqlConnector), une classe par table.</div><div class="arrow">→</div>
+      <div><b>MySQL</b>7 tables, procédures stockées, triggers et un compte par rôle.</div>
+    </div>
+  </div>
+  <div class="panel intro">
+    <span class="label">Structure du dépôt</span>
+<pre>cuenca_techdefense.sln
+├── cuenca_techdefense/    Application WinForms
+│   ├── Formulaires/       Clients, Commandes, Fournisseurs, Produits, Utilisateurs
+│   ├── Interface/         Thème et contrôles personnalisés
 │   ├── Pdf/               Générateur de PDF et récapitulatif de commande
-│   └── Securite/          Session (utilisateur connecté) et Droits (adaptation au rôle)
-├── GestionBD/             Bibliothèque d'accès aux données (MySqlConnector)
+│   └── Securite/          Session et Droits (adaptation de l'interface au rôle)
+├── GestionBD/             Accès aux données
 │   ├── Connexion/         Connexion MySQL et réglages
 │   ├── Tables/            Une classe de gestion par table
-│   └── Serveur/           Objets côté serveur (comptes, procédures, triggers)
-├── BaseDeDonnees/         Script SQL de création avec données d'exemple
+│   └── Serveur/           Comptes, procédures stockées, triggers
+├── BaseDeDonnees/         Script SQL avec données d'exemple
 └── Installateur/          Script Inno Setup et réglages de connexion</pre>
-  <p style="margin-top:10px">Le projet sépare l'interface (<code>cuenca_techdefense</code>) de l'accès aux données (<code>GestionBD</code>) : plus de 3 900 lignes de C# écrites à la main, hors code généré par les designers.</p>
+  </div>
+  <div class="panel intro">
+    <span class="label">Base de données</span>
+    <figure><img src="Images/schema_relationnel.png" alt="Schéma relationnel de la base TechDefense" loading="lazy"><figcaption>categorie, fournisseur, produit, client, commande, lignedecommande, utilisateur</figcaption></figure>
+  </div>
 </section>
 
-<section id="base">
-  <h2>Base de données</h2>
-  <p>La base <code>cuenca_techdefense</code> compte 7 tables : <code>categorie</code>, <code>fournisseur</code>, <code>produit</code>, <code>client</code>, <code>commande</code>, <code>lignedecommande</code> et <code>utilisateur</code>. Elle est partagée avec la boutique web PHP.</p>
-  <figure>
-    <img src="Images/schema_relationnel.png" alt="Schéma relationnel de la base TechDefense" loading="lazy">
-    <figcaption>Schéma relationnel de la base de données</figcaption>
-  </figure>
+<!-- ============ INSTALLER ============ -->
+<section id="v-installer" hidden>
+  <div class="panel intro">
+    <h1>Installer et compiler</h1>
+    <p>Prérequis : Windows, .NET Framework 4.7.2, WampServer ou XAMPP (MySQL qui tourne).</p>
+    <span class="label" style="display:block;margin-top:14px">Utiliser l'application</span>
+    <ol class="steps">
+      <li>Démarrer WampServer (ou XAMPP).</li>
+      <li>Importer <code>BaseDeDonnees/cuenca_techdefense.sql</code> dans phpMyAdmin.</li>
+      <li>Lancer l'application et se connecter avec un compte employé (voir <code>Installateur/LISEZ-MOI.txt</code>).</li>
+      <li>Pour une autre base : modifier <code>connexion.ini</code> (serveur, port, base, utilisateur).</li>
+    </ol>
+    <span class="label" style="display:block;margin-top:14px">Compiler</span>
+    <ol class="steps">
+      <li>Ouvrir <code>cuenca_techdefense.sln</code> dans Visual Studio, restaurer les paquets NuGet, compiler.</li>
+      <li>Installer Inno Setup 6 puis lancer <code>compiler_installateur.bat</code> pour produire <code>Setup_TechDefense.exe</code>.</li>
+    </ol>
+    <p style="margin-top:14px"><a class="btn primary" href="https://github.com/XVI-mathieu/cuenca_techdefense_windows">Code source sur GitHub</a></p>
+  </div>
 </section>
 
-<section id="installation">
-  <h2>Installation et compilation</h2>
-  <h3>Utiliser l'application</h3>
-  <ol>
-    <li>Démarrer WampServer ou XAMPP (MySQL doit tourner).</li>
-    <li>Importer <code>BaseDeDonnees/cuenca_techdefense.sql</code> dans phpMyAdmin.</li>
-    <li>Lancer l'application et se connecter avec un compte employé (voir <code>Installateur/LISEZ-MOI.txt</code>).</li>
-  </ol>
-  <h3>Compiler le projet</h3>
-  <ol>
-    <li>Ouvrir <code>cuenca_techdefense.sln</code> dans Visual Studio, restaurer les paquets NuGet, puis compiler.</li>
-    <li>Pour l'installateur : installer Inno Setup 6 et lancer <code>compiler_installateur.bat</code>.</li>
-  </ol>
-  <div class="note">Cette page est une présentation statique : une application Windows ne peut pas s'exécuter dans le navigateur. Le code source et le script d'installation sont dans le dépôt GitHub.</div>
-</section>
+<footer>TechDefense Back Office v1.2 · C# · .NET Framework 4.7.2 · WinForms · MySQL · Inno Setup<br>Projet de BTS SIO option SLAM · Mathieu Cuenca</footer>
+</div>
 
-</main>
+<script>
+var CATS = ["Drones", "Cyber & IA", "Vision & Optique", "Protection", "Comm. Tactique", "Robotique", "Energie", "Civil Tech"];
+var INIT = [{"id": 1, "nom": "DroneSentinel X1", "prix": 4999.99, "cat": "Drones"}, {"id": 2, "nom": "SwarmBot Mini", "prix": 1299.99, "cat": "Drones"}, {"id": 3, "nom": "AquaDrone D7", "prix": 8750.0, "cat": "Drones"}, {"id": 4, "nom": "VerticalStrike V2", "prix": 15999.99, "cat": "Drones"}, {"id": 6, "nom": "CyberShield Pro", "prix": 3499.99, "cat": "Cyber & IA"}, {"id": 7, "nom": "QuantumCrypt Q5", "prix": 12499.0, "cat": "Cyber & IA"}, {"id": 8, "nom": "TacticalAI Core", "prix": 5999.0, "cat": "Cyber & IA"}, {"id": 9, "nom": "DataVault X", "prix": 799.99, "cat": "Cyber & IA"}, {"id": 11, "nom": "NightHawk TH400", "prix": 6800.0, "cat": "Vision & Optique"}, {"id": 12, "nom": "OptoSight 12x", "prix": 2350.0, "cat": "Vision & Optique"}, {"id": 13, "nom": "HoloVisor MK3", "prix": 4100.0, "cat": "Vision & Optique"}, {"id": 14, "nom": "LiDAR Scout Pro", "prix": 9999.0, "cat": "Vision & Optique"}, {"id": 16, "nom": "ArmorPlex NanoSuit", "prix": 1899.0, "cat": "Protection"}, {"id": 17, "nom": "BlastShield v4", "prix": 3200.0, "cat": "Protection"}, {"id": 18, "nom": "EMPGuard Cage", "prix": 599.99, "cat": "Protection"}, {"id": 19, "nom": "CBRNMask F3", "prix": 399.0, "cat": "Protection"}, {"id": 21, "nom": "TacRadio ST8", "prix": 1499.99, "cat": "Comm. Tactique"}, {"id": 22, "nom": "MeshNet Node X", "prix": 899.0, "cat": "Comm. Tactique"}, {"id": 23, "nom": "SatComm Micro", "prix": 2199.0, "cat": "Comm. Tactique"}, {"id": 24, "nom": "JammerStop J9", "prix": 3750.0, "cat": "Comm. Tactique"}, {"id": 26, "nom": "GroundBot RX3", "prix": 18500.0, "cat": "Robotique"}, {"id": 27, "nom": "ExoSkel Cargo v2", "prix": 9800.0, "cat": "Robotique"}, {"id": 28, "nom": "NanoBot Med", "prix": 22000.0, "cat": "Robotique"}, {"id": 29, "nom": "SpiderDrone R6", "prix": 6400.0, "cat": "Robotique"}, {"id": 31, "nom": "SolarPack Tactical", "prix": 349.99, "cat": "Energie"}, {"id": 32, "nom": "PowerCell H2 Pro", "prix": 2499.0, "cat": "Energie"}, {"id": 33, "nom": "EMP Pulse Shield", "prix": 8900.0, "cat": "Energie"}, {"id": 34, "nom": "ThermoGen X", "prix": 199.99, "cat": "Energie"}, {"id": 36, "nom": "SmartHelmet Pro", "prix": 899.0, "cat": "Civil Tech"}, {"id": 37, "nom": "BodyCam 4K Ultra", "prix": 599.99, "cat": "Civil Tech"}, {"id": 38, "nom": "DriveShield DAS", "prix": 1299.0, "cat": "Civil Tech"}, {"id": 39, "nom": "AirPure CBR", "prix": 399.0, "cat": "Civil Tech"}];
+var ROLES = {
+  lecteur:      {compte:'td_lecteur',      droits:'consultation et recherche',            ecrire:false, users:false},
+  gestionnaire: {compte:'td_gestionnaire', droits:'catalogue, clients, commandes, PDF',  ecrire:true,  users:false},
+  admin:        {compte:'td_admin',        droits:'tout, y compris les utilisateurs',     ecrire:true,  users:true}
+};
+var HUE = {}; CATS.forEach(function (c, i) { HUE[c] = (i * 43 + 205) % 360; });
+var etat = {produits: [], histo: [], role: null, prochainId: 0};
 
-<footer>
-  TechDefense Back Office · version 1.2 · Projet de BTS SIO option SLAM · <strong>Mathieu Cuenca</strong> ·
-  <a href="https://github.com/XVI-mathieu">GitHub</a>
-</footer>
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function euros(n) { return n.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; }
 
-</body>
-</html>
+function reinitialiser() {
+  etat.produits = JSON.parse(JSON.stringify(INIT)); etat.histo = []; etat.prochainId = INIT.length + 1; message(''); dessiner();
+}
+
+// ---------- navigation ----------
+function vue(nom) {
+  ['presentation','demo','architecture','installer'].forEach(function (v) { $('v-' + v).hidden = v !== nom; });
+  document.querySelectorAll('#nav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.v === nom ? 'page' : 'false'); });
+  try { history.replaceState(null, '', '#' + nom); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('#nav button').forEach(function (b) { b.addEventListener('click', function () { vue(b.dataset.v); }); });
+document.querySelectorAll('[data-go]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); vue(a.dataset.go); }); });
+
+// thème clair / sombre
+$('theme').addEventListener('click', function () {
+  var r = document.documentElement, sombre = (r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+  r.dataset.theme = sombre ? 'light' : 'dark'; try { localStorage.setItem('td_theme', r.dataset.theme); } catch (e) {}
+});
+try { var t = localStorage.getItem('td_theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+
+// ---------- démo : connexion ----------
+$('connexion').addEventListener('click', function () {
+  etat.role = $('role').value; var r = ROLES[etat.role];
+  $('appwin').hidden = false; $('demo-vide').hidden = true;
+  $('tb-role').textContent = 'connecté : ' + etat.role;
+  $('st-compte').textContent = r.compte; $('st-droits').textContent = r.droits;
+  $('tab-users').hidden = !r.users; $('ajout').hidden = !r.ecrire; $('test-ecriture').hidden = r.users;
+  onglet('produits'); message(''); dessiner();
+});
+$('deco').addEventListener('click', function () { etat.role = null; $('appwin').hidden = true; $('demo-vide').hidden = false; });
+$('reset').addEventListener('click', reinitialiser);
+
+function onglet(nom) {
+  ['produits','historique','users'].forEach(function (t) { $('p-' + t).hidden = t !== nom; });
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === nom ? 'true' : 'false'); });
+}
+document.querySelectorAll('#tabs button').forEach(function (b) { b.addEventListener('click', function () { onglet(b.dataset.t); }); });
+
+function message(html, type) { $('msg').innerHTML = html ? '<div class="alert ' + (type || 'ok') + '">' + html + '</div>' : ''; }
+
+// ---------- démo : produits ----------
+function dessiner() {
+  var q = $('q').value.trim().toLowerCase(), fc = $('fcat').value, ecrire = etat.role && ROLES[etat.role].ecrire;
+  var liste = etat.produits.filter(function (p) { return (!fc || p.cat === fc) && (!q || p.nom.toLowerCase().indexOf(q) !== -1); });
+  $('tb').innerHTML = liste.length ? liste.map(function (p) {
+    return '<tr><td>' + p.id + '</td><td>' + esc(p.nom) + '</td><td><span class="chip" style="--h:' + HUE[p.cat] + '">' + esc(p.cat) + '</span></td>' +
+           '<td class="num">' + euros(p.prix) + '</td><td class="act">' +
+           (ecrire ? '<button class="btn small" data-mod="' + p.id + '">Modifier le prix</button><button class="btn small danger" data-sup="' + p.id + '">Supprimer</button>' : '') +
+           '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="empty">Aucun produit trouvé.</td></tr>';
+  $('th').innerHTML = etat.histo.map(function (h) {
+    return '<tr><td>' + esc(h.nom) + '</td><td class="num">' + euros(h.ancien) + '</td><td class="num">' + euros(h.nouveau) + '</td><td>' + esc(h.par) + '</td></tr>';
+  }).join('');
+  $('th-vide').hidden = etat.histo.length > 0;
+}
+CATS.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; $('fcat').appendChild(o); });
+$('q').addEventListener('input', dessiner); $('fcat').addEventListener('change', dessiner);
+
+$('tb').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b || !etat.role || !ROLES[etat.role].ecrire) return;
+  if (b.dataset.mod) {
+    var p = etat.produits.filter(function (x) { return x.id === +b.dataset.mod; })[0];
+    var saisie = prompt('Nouveau prix de « ' + p.nom + ' » (en €) :', String(p.prix).replace('.', ','));
+    if (saisie === null) return;
+    var n = parseFloat(saisie.replace(',', '.'));
+    if (!(n > 0)) { message('Prix invalide : saisissez un nombre positif.', 'err'); return; }
+    if (n !== p.prix) {
+      etat.histo.unshift({nom: p.nom, ancien: p.prix, nouveau: n, par: ROLES[etat.role].compte});
+      message('UPDATE produit réussi. Le trigger a mémorisé l\'ancien prix dans l\'historique (' + euros(p.prix) + ' → ' + euros(n) + ').');
+      p.prix = n; dessiner();
+    }
+  } else if (b.dataset.sup) {
+    var s = etat.produits.filter(function (x) { return x.id === +b.dataset.sup; })[0];
+    if (confirm('Supprimer « ' + s.nom + ' » ?')) {
+      etat.produits = etat.produits.filter(function (x) { return x !== s; }); message('« ' + esc(s.nom) + ' » supprimé.'); dessiner();
+    }
+  }
+});
+$('ajout').addEventListener('click', function () {
+  if (!ROLES[etat.role].ecrire) return;
+  var nom = prompt('Nom du nouveau produit :'); if (!nom || !nom.trim()) return;
+  var cat = prompt('Catégorie (' + CATS.join(', ') + ') :', CATS[0]); if (CATS.indexOf(cat) === -1) { message('Catégorie inconnue.', 'err'); return; }
+  var prix = parseFloat((prompt('Prix en € :', '99') || '').replace(',', '.')); if (!(prix > 0)) { message('Prix invalide.', 'err'); return; }
+  etat.produits.push({id: etat.prochainId++, nom: nom.trim(), cat: cat, prix: prix}); message('Produit ajouté.'); dessiner();
+});
+
+// 2e niveau de protection : le compte MySQL du rôle refuse l'écriture, même si l'interface était contournée
+$('test-ecriture').addEventListener('click', function () {
+  var r = ROLES[etat.role];
+  var table = etat.role === 'lecteur' ? 'produit' : 'utilisateur';
+  message('Tentative d\'écriture en contournant l\'interface…<br>UPDATE ' + table + ' SET … → ERREUR 1142 (42000) : UPDATE command denied to user \'' + r.compte + '\'@\'localhost\' for table \'' + table + '\'<br>L\'interface masque les boutons, et MySQL refuse quand même.', 'err');
+});
+
+reinitialiser();
+var h = location.hash.replace('#', ''); if (['presentation','demo','architecture','installer'].indexOf(h) !== -1) vue(h);
+</script>
+</body></html>
