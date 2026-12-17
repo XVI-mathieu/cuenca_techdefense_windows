@@ -114,15 +114,45 @@ namespace GestionBD.MySQL
         }
 
         /// <summary>
-        /// Supprime un client
+        /// Supprime un client, ses commandes (et leurs lignes) et son compte de connexion au site (en cascade, dans une transaction).
+        /// Les produits des commandes supprimées retournent en stock (trigger trg_commande_restituer_stock).
         /// </summary>
         /// <param name="id">Identifiant du client à supprimer</param>
         public static void supprimer(int id)
         {
-            // Remarque : Si l'on veut que la suppression supprime aussi les commandes et lignesCommandes associées
-            // Il faut alors ajouter sur les clés étrangères "ON DELETE CASCADE"
+            GestionBoutique.commencerTransaction();
+            try
+            {
+                DataTable commandes = GestionBoutique.getTuplesRequeteSelect(
+                    "SELECT id FROM commande WHERE idClient = @id", "CommandesDuClient",
+                    GestionBoutique.param("@id", id));
+                int[] ids = new int[commandes.Rows.Count];
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    ids[i] = Convert.ToInt32(commandes.Rows[i]["id"]);
+                }
+                foreach (int idCommande in ids)
+                {
+                    GestionCommandes.supprimer(idCommande);
+                }
+                // compte « client » du site lié à cette fiche (un compte d'employé n'est jamais touché)
+                GestionBoutique.executerRequeteAction(
+                    "DELETE FROM utilisateur WHERE typeCompte = 'client' AND idClient = @id", GestionBoutique.param("@id", id));
+                GestionBoutique.executerRequeteAction("DELETE FROM client WHERE id = @id", GestionBoutique.param("@id", id));
+                GestionBoutique.validerTransaction();
+            }
+            catch (Exception)
+            {
+                GestionBoutique.annulerTransaction();
+                throw;
+            }
+        }
 
-            GestionBoutique.executerRequeteAction("DELETE FROM client WHERE id = @id", GestionBoutique.param("@id", id));
+        /// <summary>Nombre de commandes passées par ce client (affiché dans la confirmation de suppression)</summary>
+        public static int getNbCommandes(int idClient)
+        {
+            return Convert.ToInt32(GestionBoutique.getResultatRequeteScalaire(
+                "SELECT COUNT(*) FROM commande WHERE idClient = @id", GestionBoutique.param("@id", idClient)));
         }
 
         #endregion

@@ -20,6 +20,8 @@ namespace GestionBD.MySQL
         private static MySqlCommand maCommandeSpecialRequete = new MySqlCommand();
         private static MySqlDataAdapter monRemplisseur = new MySqlDataAdapter();
         private static DataSet monJeuDeDonnees = new DataSet();
+        private static MySqlTransaction maTransaction = null;
+        private static int niveauTransaction = 0;
 
         #endregion
 
@@ -115,6 +117,11 @@ namespace GestionBD.MySQL
         {
             try
             {
+                if (!colonneExiste("produit", "stock"))
+                {
+                    // quantité disponible : surveillée par le trigger trg_commande_verifier_stock
+                    executerRequeteAction("ALTER TABLE produit ADD COLUMN stock INT NOT NULL DEFAULT 20");
+                }
                 if (!colonneExiste("utilisateur", "email"))
                 {
                     executerRequeteAction("ALTER TABLE utilisateur ADD COLUMN email VARCHAR(100) NULL");
@@ -226,6 +233,15 @@ namespace GestionBD.MySQL
             return m != null && ((int)m.ErrorCode == 1305 || (int)m.ErrorCode == 1146);
         }
 
+        /// <summary>
+        /// Vrai si le compte MySQL n'a pas le droit d'exécuter l'opération (rôle lecteur / gestionnaire).
+        /// </summary>
+        public static bool droitsInsuffisants(Exception ex)
+        {
+            MySqlException m = ex as MySqlException;
+            return m != null && ((int)m.ErrorCode == 1142 || (int)m.ErrorCode == 1044 || (int)m.ErrorCode == 1143);
+        }
+
         #endregion
 
         #region FACTORISATION pour les requêtes de CONSULTATION, requêtes SCALAIRES et d'ACTION
@@ -235,6 +251,7 @@ namespace GestionBD.MySQL
         /// </summary>
         private static void preparer(string texteRequete, MySqlParameter[] parametres)
         {
+            maCommandeSpecialRequete.Transaction = maTransaction;   // null hors transaction
             maCommandeSpecialRequete.CommandText = texteRequete;
             maCommandeSpecialRequete.Parameters.Clear();
             if (parametres != null)
@@ -304,6 +321,47 @@ namespace GestionBD.MySQL
 
         #endregion
 
+        #region Transactions (suppressions en cascade : tout est supprimé ou rien)
+
+        /// <summary>Démarre une transaction (les appels imbriqués sont comptés ; seul le premier ouvre vraiment).</summary>
+        public static void commencerTransaction()
+        {
+            if (niveauTransaction == 0)
+            {
+                maTransaction = maConnexion.BeginTransaction();
+            }
+            niveauTransaction++;
+        }
+
+        /// <summary>Valide la transaction (au dernier niveau seulement).</summary>
+        public static void validerTransaction()
+        {
+            if (niveauTransaction == 0) { return; }
+            niveauTransaction--;
+            if (niveauTransaction == 0 && maTransaction != null)
+            {
+                MySqlTransaction t = maTransaction;
+                maTransaction = null;
+                t.Commit();
+                t.Dispose();
+            }
+        }
+
+        /// <summary>Annule tout ce qui a été fait depuis le début de la transaction.</summary>
+        public static void annulerTransaction()
+        {
+            niveauTransaction = 0;
+            if (maTransaction != null)
+            {
+                MySqlTransaction t = maTransaction;
+                maTransaction = null;
+                try { t.Rollback(); } catch (Exception) { }
+                t.Dispose();
+            }
+        }
+
+        #endregion
+
         #region Autres méthodes utiles
 
         /// <summary>
@@ -333,6 +391,13 @@ namespace GestionBD.MySQL
             {
                 switch ((int)mysql.ErrorCode)
                 {
+                    case 1644:
+                        // message écrit par un TRIGGER (SIGNAL) : ex. « Stock insuffisant pour AquaDrone D7 : 8 demandé(s), 5 en stock. »
+                        return "Refusé par le trigger de la base de données :\n" + mysql.Message;
+                    case 1142:
+                    case 1143:
+                    case 1044:
+                        return "Votre rôle n'a pas le droit d'effectuer cette opération (droits MySQL insuffisants).";
                     case 1062:
                         return "Cette valeur existe déjà (doublon interdit).";
                     case 1451:
@@ -341,7 +406,13 @@ namespace GestionBD.MySQL
                     case 1452:
                         return "Enregistrement impossible : la catégorie, le fournisseur ou le client choisi n'existe pas.";
                     case 1045:
-                        return "Accès refusé à la base de données (utilisateur ou mot de passe MySQL incorrect).";
+                        return "Accès refusé à la base de données " + MysqlConfig.SERVEUR + " (utilisateur ou mot de passe MySQL incorrect).\n" +
+                               "Vérifiez le fichier " + MysqlConfig.FICHIER + " (clés utilisateur et motdepasse).";
+                    case 1130:
+                    case 1042:
+                        return "Impossible de joindre le serveur MySQL " + MysqlConfig.SERVEUR + ".\n" +
+                               "Hostinger : hPanel > Bases de données > MySQL à distance > ajoutez l'adresse IP de cet ordinateur " +
+                               "(ou %) pour la base " + MysqlConfig.BASE + ", et vérifiez la connexion Internet.";
                     case 1049:
                         return "La base de données '" + MysqlConfig.BASE + "' n'existe pas : importez cuenca_techdefense.sql.";
                 }

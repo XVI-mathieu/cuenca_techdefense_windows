@@ -14,6 +14,13 @@ namespace cuenca_techdefense
         public FrmListeProduits()
         {
             InitializeComponent();
+            // F5 : relit les produits dans la base (le stock baisse quand une commande est passée sur le site)
+            this.KeyPreview = true;
+            this.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode != Keys.F5) return;
+                try { ChargerProduits(); } catch (Exception ex) { GestionInterface.afficherErreur(ex); }
+            };
         }
 
         /// <summary>Chargement du formulaire : connexion à la base puis affichage des données.</summary>
@@ -98,7 +105,7 @@ namespace cuenca_techdefense
                 GestionInterface.afficherAttention("Sélectionnez un produit à supprimer.");
                 return;
             }
-            if (!GestionInterface.confirmer("Supprimer ce produit ?"))
+            if (!GestionInterface.confirmer("Supprimer ce produit ?\nSes lignes de commande et son historique de prix seront aussi supprimés."))
                 return;
             try
             {

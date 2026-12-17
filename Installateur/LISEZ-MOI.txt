@@ -4,12 +4,33 @@ TECHDEFENSE BACK OFFICE
 Application Windows de gestion de la boutique TechDefense :
 produits, catégories, fournisseurs, clients, commandes et utilisateurs.
 
-Avant la première utilisation
-  1. Démarrez WampServer (ou XAMPP) : MySQL doit tourner.
-  2. Importez le script sql\cuenca_techdefense.sql dans phpMyAdmin
-     (crée la base « cuenca_techdefense » avec des données d'exemple).
-  3. Lancez « TechDefense Back Office » et connectez-vous
+Avant la première utilisation (base HOSTINGER, la même que le site web)
+  1. hPanel Hostinger > Bases de données > MySQL à distance : autorisez l'adresse IP de cet ordinateur
+     pour la base u943054996_techdefense.
+  2. Ouvrez « Réglages de connexion MySQL » (menu Démarrer > TechDefense) et renseignez motdepasse
+     (serveur et base sont déjà ceux de Hostinger ; saisissez aussi utilisateur, visible dans hPanel > Bases de données).
+     Relancez l'application.
+  3. Dans phpMyAdmin (base u943054996_techdefense), importez une fois configs\hostinger_5_stock_et_triggers.sql
+     du site : colonne produit.stock + triggers de stock (l'application les installe aussi toute seule si elle en a le droit).
+  4. Lancez « TechDefense Back Office » et connectez-vous
      (compte administrateur d'exemple : admin / admin123 - à changer).
+  Une commande passée sur le site apparaît dans « Commandes » à l'ouverture de la fenêtre ou avec la touche F5
+  (F5 relit aussi les listes Produits et Clients).
+  Pour travailler en local avec WampServer : serveur=localhost, base=cuenca_techdefense, utilisateur=root dans connexion.ini,
+  et importez sql\cuenca_techdefense.sql.
+
+Trigger de stock (démonstration)
+  Commandes > sélectionner une commande > « Ajouter produit » avec une quantité supérieure au stock du produit :
+  la base refuse la ligne (« Stock insuffisant pour ... : N demandé(s), M en stock. »). Avec une quantité valide,
+  le stock du produit diminue (colonne Stock dans Produits, touche F5).
+
+Suppressions en cascade
+  Catégorie : supprime aussi ses produits. Produit : supprime ses lignes de commande et son historique de prix.
+  Client : supprime ses commandes et son compte de connexion. Fournisseur : ses produits sont conservés (sans fournisseur).
+  Une confirmation indique ce qui sera supprimé.
+
+Recherche
+  Menu Recherche avancée : clients, produits ou commandes (numéro, date, client, ville, produit commandé).
 
 Rôles et droits (multi-connexions)
   lecteur       : consultation et recherche seulement (compte MySQL td_lecteur, SELECT uniquement).
@@ -18,6 +39,8 @@ Rôles et droits (multi-connexions)
   À la connexion, l'application se reconnecte à MySQL avec le compte du rôle ; le titre de la fenêtre l'indique.
   Au premier lancement (compte MySQL de connexion avec les droits nécessaires, root en local), l'application crée
   les comptes td_*, les procédures stockées, la fonction fn_total_commande et les triggers de la base.
+  Sur Hostinger les comptes td_* ne peuvent pas être créés : l'application garde alors la connexion Hostinger pour tous
+  les rôles (les restrictions par rôle restent appliquées dans l'interface).
 
 Base sur un autre serveur
   Menu Démarrer > TechDefense > « Réglages de connexion MySQL » :

@@ -13,10 +13,9 @@ namespace GestionBD.MySQL
     {
         /// <summary>
         /// Script (séparateur $$) : table d'historique, fonction fn_total_commande, procédures
-        /// sp_produits_par_categorie / sp_commandes_client (consultation) et sp_ajouter_ligne_commande (action),
-        /// triggers trg_produit_prix_historique et trg_ligne_quantite_valide.
+        /// sp_produits_par_categorie / sp_commandes_client (consultation) et sp_ajouter_ligne_commande (action).
         /// </summary>
-        private const string SCRIPT_PROGRAMMATION = @"
+        private const string SCRIPT_ROUTINES = @"
 CREATE TABLE IF NOT EXISTS historique_prix (
     id INT AUTO_INCREMENT PRIMARY KEY,
     idProduit INT NOT NULL,
@@ -26,8 +25,6 @@ CREATE TABLE IF NOT EXISTS historique_prix (
     utilisateur VARCHAR(100) NULL,
     INDEX idx_historique_produit (idProduit)
 )$$
-DROP TRIGGER IF EXISTS trg_produit_prix_historique$$
-DROP TRIGGER IF EXISTS trg_ligne_quantite_valide$$
 DROP FUNCTION IF EXISTS fn_total_commande$$
 DROP PROCEDURE IF EXISTS sp_produits_par_categorie$$
 DROP PROCEDURE IF EXISTS sp_commandes_client$$
@@ -59,6 +56,31 @@ BEGIN
     VALUES (p_idCommande, p_idProduit, p_quantite)
     ON DUPLICATE KEY UPDATE quantite = quantite + p_quantite;
 END$$
+";
+
+        /// <summary>
+        /// Script (séparateur $$) : les 6 triggers.
+        /// trg_produit_prix_historique : historique des prix.
+        /// trg_commande_verifier_stock (BEFORE INSERT sur lignedecommande) : REFUSE une ligne dont la quantité dépasse le stock.
+        /// trg_commande_decrementer_stock / _verifier_stock_maj / _ajuster_stock / _restituer_stock : tiennent le stock à jour.
+        /// </summary>
+        private const string SCRIPT_TRIGGERS = @"
+CREATE TABLE IF NOT EXISTS historique_prix (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    idProduit INT NOT NULL,
+    ancienPrix DECIMAL(8,2) NOT NULL,
+    nouveauPrix DECIMAL(8,2) NOT NULL,
+    dateModif DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    utilisateur VARCHAR(100) NULL,
+    INDEX idx_historique_produit (idProduit)
+)$$
+DROP TRIGGER IF EXISTS trg_produit_prix_historique$$
+DROP TRIGGER IF EXISTS trg_ligne_quantite_valide$$
+DROP TRIGGER IF EXISTS trg_commande_verifier_stock$$
+DROP TRIGGER IF EXISTS trg_commande_decrementer_stock$$
+DROP TRIGGER IF EXISTS trg_commande_verifier_stock_maj$$
+DROP TRIGGER IF EXISTS trg_commande_ajuster_stock$$
+DROP TRIGGER IF EXISTS trg_commande_restituer_stock$$
 CREATE TRIGGER trg_produit_prix_historique
 AFTER UPDATE ON produit
 FOR EACH ROW
@@ -68,13 +90,59 @@ BEGIN
         VALUES (OLD.id, IFNULL(OLD.prix, 0), IFNULL(NEW.prix, 0), CURRENT_USER());
     END IF;
 END$$
-CREATE TRIGGER trg_ligne_quantite_valide
+CREATE TRIGGER trg_commande_verifier_stock
 BEFORE INSERT ON lignedecommande
 FOR EACH ROW
 BEGIN
+    DECLARE v_stock INT;
+    DECLARE v_nom   VARCHAR(50);
+    DECLARE v_message VARCHAR(128);
     IF NEW.quantite IS NULL OR NEW.quantite < 1 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La quantité d''une ligne de commande doit être supérieure ou égale à 1.';
     END IF;
+    SELECT stock, nom INTO v_stock, v_nom FROM produit WHERE id = NEW.idProduit FOR UPDATE;
+    IF v_stock IS NOT NULL AND NEW.quantite > v_stock THEN
+        SET v_message = CONCAT('Stock insuffisant pour ', v_nom, ' : ', NEW.quantite, ' demandé(s), ', v_stock, ' en stock.');
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_message;
+    END IF;
+END$$
+CREATE TRIGGER trg_commande_decrementer_stock
+AFTER INSERT ON lignedecommande
+FOR EACH ROW
+BEGIN
+    UPDATE produit SET stock = stock - NEW.quantite WHERE id = NEW.idProduit;
+END$$
+CREATE TRIGGER trg_commande_verifier_stock_maj
+BEFORE UPDATE ON lignedecommande
+FOR EACH ROW
+BEGIN
+    DECLARE v_stock INT;
+    DECLARE v_nom   VARCHAR(50);
+    DECLARE v_message VARCHAR(128);
+    IF NEW.quantite IS NULL OR NEW.quantite < 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La quantité d''une ligne de commande doit être supérieure ou égale à 1.';
+    END IF;
+    IF NEW.idProduit = OLD.idProduit AND NEW.quantite > OLD.quantite THEN
+        SELECT stock, nom INTO v_stock, v_nom FROM produit WHERE id = NEW.idProduit FOR UPDATE;
+        IF v_stock IS NOT NULL AND (NEW.quantite - OLD.quantite) > v_stock THEN
+            SET v_message = CONCAT('Stock insuffisant pour ', v_nom, ' : ', NEW.quantite - OLD.quantite, ' demandé(s), ', v_stock, ' en stock.');
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_message;
+        END IF;
+    END IF;
+END$$
+CREATE TRIGGER trg_commande_ajuster_stock
+AFTER UPDATE ON lignedecommande
+FOR EACH ROW
+BEGIN
+    IF NEW.idProduit = OLD.idProduit THEN
+        UPDATE produit SET stock = stock - (NEW.quantite - OLD.quantite) WHERE id = NEW.idProduit;
+    END IF;
+END$$
+CREATE TRIGGER trg_commande_restituer_stock
+AFTER DELETE ON lignedecommande
+FOR EACH ROW
+BEGIN
+    UPDATE produit SET stock = stock + OLD.quantite WHERE id = OLD.idProduit;
 END$$
 ";
 
@@ -138,11 +206,24 @@ GRANT ALL PRIVILEGES ON {BASE}.* TO 'td_admin'@'localhost'$$
                     "SELECT COUNT(*) FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = @base AND ROUTINE_NAME IN " +
                     "('fn_total_commande','sp_produits_par_categorie','sp_commandes_client','sp_ajouter_ligne_commande')", connexion);
                 cmd.Parameters.AddWithValue("@base", nomBase);
-                if (Convert.ToInt32(cmd.ExecuteScalar()) >= 4)
+                int routines = Convert.ToInt32(cmd.ExecuteScalar());
+
+                // les 6 triggers attendus (prix + 5 triggers de stock) : s'il en manque, on réinstalle tout
+                MySqlCommand cmdTriggers = new MySqlCommand(
+                    "SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = @base AND TRIGGER_NAME IN " +
+                    "('trg_produit_prix_historique','trg_commande_verifier_stock','trg_commande_decrementer_stock'," +
+                    "'trg_commande_verifier_stock_maj','trg_commande_ajuster_stock','trg_commande_restituer_stock')", connexion);
+                cmdTriggers.Parameters.AddWithValue("@base", nomBase);
+                int triggers = Convert.ToInt32(cmdTriggers.ExecuteScalar());
+
+                if (routines < 4)
                 {
-                    return true;
+                    executer(connexion, SCRIPT_ROUTINES);
                 }
-                executer(connexion, SCRIPT_PROGRAMMATION);
+                if (triggers < 6)
+                {
+                    executer(connexion, SCRIPT_TRIGGERS);
+                }
                 return true;
             }
             catch (MySqlException)

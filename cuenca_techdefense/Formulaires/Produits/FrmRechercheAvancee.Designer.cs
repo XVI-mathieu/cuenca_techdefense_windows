@@ -20,6 +20,7 @@
             this.components = new System.ComponentModel.Container();
             this.rbClients = new System.Windows.Forms.RadioButton();
             this.rbProduits = new System.Windows.Forms.RadioButton();
+            this.rbCommandes = new System.Windows.Forms.RadioButton();
             this.lblRecherche = new System.Windows.Forms.Label();
             this.txtRecherche = new System.Windows.Forms.TextBox();
             this.btnRechercher = new BoutonTD();
@@ -48,7 +49,16 @@
             this.rbProduits.Size = new System.Drawing.Size(100, 23);
             this.rbProduits.TabIndex = 1;
             this.rbProduits.Text = "Produits";
-            // 
+            //
+            // rbCommandes
+            //
+            this.rbCommandes.UseVisualStyleBackColor = true;
+            this.rbCommandes.Location = new System.Drawing.Point(228, 101);
+            this.rbCommandes.Name = "rbCommandes";
+            this.rbCommandes.Size = new System.Drawing.Size(120, 23);
+            this.rbCommandes.TabIndex = 6;
+            this.rbCommandes.Text = "Commandes";
+            //
             // lblRecherche
             // 
             this.lblRecherche.Location = new System.Drawing.Point(12, 141);
@@ -111,6 +121,7 @@
             this.ClientSize = new System.Drawing.Size(808, 561);
             this.Controls.Add(this.rbClients);
             this.Controls.Add(this.rbProduits);
+            this.Controls.Add(this.rbCommandes);
             this.Controls.Add(this.lblRecherche);
             this.Controls.Add(this.txtRecherche);
             this.Controls.Add(this.btnRechercher);
@@ -130,6 +141,7 @@
 
         private System.Windows.Forms.RadioButton rbClients;
         private System.Windows.Forms.RadioButton rbProduits;
+        private System.Windows.Forms.RadioButton rbCommandes;
         private System.Windows.Forms.Label       lblRecherche;
         private System.Windows.Forms.TextBox     txtRecherche;
         private BoutonTD                         btnRechercher;

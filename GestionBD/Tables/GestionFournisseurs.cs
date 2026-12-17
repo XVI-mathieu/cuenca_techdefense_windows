@@ -83,11 +83,29 @@ namespace GestionBD.MySQL
         }
 
         /// <summary>
-        /// Supprime un fournisseur
+        /// Supprime un fournisseur : ses produits sont conservés, ils n'ont simplement plus de fournisseur.
         /// </summary>
         public static void supprimer(int id)
         {
-            GestionBoutique.executerRequeteAction("DELETE FROM fournisseur WHERE id = @id", GestionBoutique.param("@id", id));
+            GestionBoutique.commencerTransaction();
+            try
+            {
+                GestionBoutique.executerRequeteAction("UPDATE produit SET idFournisseur = NULL WHERE idFournisseur = @id", GestionBoutique.param("@id", id));
+                GestionBoutique.executerRequeteAction("DELETE FROM fournisseur WHERE id = @id", GestionBoutique.param("@id", id));
+                GestionBoutique.validerTransaction();
+            }
+            catch (Exception)
+            {
+                GestionBoutique.annulerTransaction();
+                throw;
+            }
+        }
+
+        /// <summary>Nombre de produits fournis par ce fournisseur</summary>
+        public static int getNbProduits(int idFournisseur)
+        {
+            return Convert.ToInt32(GestionBoutique.getResultatRequeteScalaire(
+                "SELECT COUNT(*) FROM produit WHERE idFournisseur = @id", GestionBoutique.param("@id", idFournisseur)));
         }
 
         #endregion

@@ -94,10 +94,14 @@ namespace cuenca_techdefense
                 GestionInterface.afficherAttention("Sélectionnez une catégorie à supprimer.");
                 return;
             }
-            if (!GestionInterface.confirmer("Supprimer cette catégorie ?"))
-                return;
             try
             {
+                int nbProduits = GestionCategorie.getNbProduits((int)cbCategorie.SelectedValue);
+                string avertissement = nbProduits > 0
+                    ? "Supprimer cette catégorie ?\n" + nbProduits + " produit(s) de cette catégorie (et leurs lignes de commande) seront aussi supprimés."
+                    : "Supprimer cette catégorie ?";
+                if (!GestionInterface.confirmer(avertissement))
+                    return;
                 GestionCategorie.supprimer((int)cbCategorie.SelectedValue);
                 GestionInterface.afficherSucces("Catégorie supprimée.");
                 ChargerCategorie();

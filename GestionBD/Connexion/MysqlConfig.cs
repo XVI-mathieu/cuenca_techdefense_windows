@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -6,8 +6,8 @@ namespace GestionBD.MySQL //Exemple de nom de namespace bien approprié pour ran
 {
     /// <summary>
     /// Paramètres de connexion à MySQL.
-    /// Valeurs par défaut : WampServer en local (root, sans mot de passe).
-    /// Pour une autre machine, éditer %APPDATA%\TechDefense\connexion.ini (lignes « clé=valeur »,
+    /// Valeurs par défaut : la base MySQL de Hostinger (celle du site web).
+    /// Pour utiliser WampServer en local à la place (serveur=localhost, base=cuenca_techdefense, utilisateur=root), éditer %APPDATA%\TechDefense\connexion.ini (lignes « clé=valeur »,
     /// clés : serveur, port, base, utilisateur, motdepasse) : pas besoin de recompiler.
     /// </summary>
     internal static class MysqlConfig
@@ -25,11 +25,14 @@ namespace GestionBD.MySQL //Exemple de nom de namespace bien approprié pour ran
         static MysqlConfig()
         {
             Dictionary<string, string> reglages = lireFichier();
-            SERVEUR = valeur(reglages, "serveur", "localhost");
+            // Valeurs par défaut : la base HOSTINGER du site (la même que celle utilisée par le site web, donc les
+            // commandes passées sur le site apparaissent dans l'application). Le mot de passe n'est jamais écrit dans
+            // le code : il se saisit dans connexion.ini.
+            SERVEUR = valeur(reglages, "serveur", "auth-db1794.hstgr.io");
             uint port;
             PORT = uint.TryParse(valeur(reglages, "port", "3306"), out port) ? port : 3306;
-            BASE = valeur(reglages, "base", "cuenca_techdefense");
-            UTILISATEUR = valeur(reglages, "utilisateur", "root");
+            BASE = valeur(reglages, "base", "u943054996_techdefense");
+            UTILISATEUR = valeur(reglages, "utilisateur", "");
             MOT_DE_PASSE = valeur(reglages, "motdepasse", "");
         }
 

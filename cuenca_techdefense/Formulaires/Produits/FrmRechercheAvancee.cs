@@ -6,7 +6,7 @@ using GestionBD.MySQL;
 
 namespace cuenca_techdefense
 {
-    /// <summary>Recherche avancée de clients ou de produits par mot-clé.</summary>
+    /// <summary>Recherche avancée de clients, de produits ou de commandes par mot-clé.</summary>
     public partial class FrmRechercheAvancee : FormTD
     {
         #region Initialisation
@@ -52,6 +52,8 @@ namespace cuenca_techdefense
             {
                 if (rbClients.Checked)
                     RechercherClients(motCle);
+                else if (rbCommandes.Checked)
+                    RechercherCommandes(motCle);
                 else
                     RechercherProduits(motCle);
             }
@@ -92,6 +94,14 @@ namespace cuenca_techdefense
         private void RechercherClients(string motCle)
         {
             DataTable dt = GestionClients.rechercher(motCle);
+            dgvResultats.DataSource = dt;
+            lblNbResultats.Text = dt.Rows.Count + " résultat(s) trouvé(s)";
+        }
+
+        /// <summary>Rechercher commandes (numéro, date, client, ville ou produit commandé).</summary>
+        private void RechercherCommandes(string motCle)
+        {
+            DataTable dt = GestionCommandes.rechercher(motCle);
             dgvResultats.DataSource = dt;
             lblNbResultats.Text = dt.Rows.Count + " résultat(s) trouvé(s)";
         }

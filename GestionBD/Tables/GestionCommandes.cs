@@ -107,15 +107,61 @@ namespace GestionBD.MySQL
                 GestionBoutique.param("@idClient", idClient));
         }
 
-        /// <summary>Supprime une commande et ses lignes</summary>
+        /// <summary>Supprime une commande et ses lignes (transaction : tout ou rien ; le stock est restitué par trigger)</summary>
         public static void supprimer(int idCommande)
         {
-            GestionBoutique.executerRequeteAction(
-                "DELETE FROM lignedecommande WHERE idCommande = @id",
-                GestionBoutique.param("@id", idCommande));
-            GestionBoutique.executerRequeteAction(
-                "DELETE FROM commande WHERE id = @id",
-                GestionBoutique.param("@id", idCommande));
+            GestionBoutique.commencerTransaction();
+            try
+            {
+                GestionBoutique.executerRequeteAction(
+                    "DELETE FROM lignedecommande WHERE idCommande = @id",
+                    GestionBoutique.param("@id", idCommande));
+                GestionBoutique.executerRequeteAction(
+                    "DELETE FROM commande WHERE id = @id",
+                    GestionBoutique.param("@id", idCommande));
+                GestionBoutique.validerTransaction();
+            }
+            catch (Exception)
+            {
+                GestionBoutique.annulerTransaction();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Recherche de commandes par mot-clé : numéro, date, nom / prénom / ville du client ou nom d'un produit commandé.
+        /// Retourne aussi le total (fonction fn_total_commande si elle existe, sinon calcul équivalent).
+        /// </summary>
+        /// <param name="motCle">Texte recherché</param>
+        public static DataTable rechercher(string motCle)
+        {
+            string corps =
+                "FROM commande c JOIN client cl ON c.idClient = cl.id " +
+                "WHERE CAST(c.id AS CHAR) = @exact OR CAST(c.date AS CHAR) LIKE @motCle " +
+                "OR cl.nom LIKE @motCle OR cl.prenom LIKE @motCle OR CONCAT(cl.prenom, ' ', cl.nom) LIKE @motCle " +
+                "OR cl.nom LIKE @motCle OR cl.ville LIKE @motCle " +
+                "OR EXISTS (SELECT 1 FROM lignedecommande l JOIN produit p ON p.id = l.idProduit " +
+                "           WHERE l.idCommande = c.id AND p.nom LIKE @motCle) " +
+                "ORDER BY c.date DESC, c.id DESC";
+            MySqlParameter[] p = new MySqlParameter[]
+            {
+                GestionBoutique.param("@motCle", "%" + motCle + "%"),
+                GestionBoutique.param("@exact", motCle.Trim())
+            };
+            try
+            {
+                return GestionBoutique.getTuplesRequeteSelect(
+                    "SELECT c.id, c.date, CONCAT(cl.nom, ' ', cl.prenom) AS client, cl.ville, fn_total_commande(c.id) AS total " + corps,
+                    "RechercheCommandes", p);
+            }
+            catch (Exception ex)
+            {
+                if (!GestionBoutique.objetServeurAbsent(ex)) { throw; }
+                return GestionBoutique.getTuplesRequeteSelect(
+                    "SELECT c.id, c.date, CONCAT(cl.nom, ' ', cl.prenom) AS client, cl.ville, " +
+                    "(SELECT IFNULL(SUM(p2.prix * l2.quantite), 0) FROM lignedecommande l2 JOIN produit p2 ON p2.id = l2.idProduit WHERE l2.idCommande = c.id) AS total " + corps,
+                    "RechercheCommandes", p);
+            }
         }
 
         /// <summary>

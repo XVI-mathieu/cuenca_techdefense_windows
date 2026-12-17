@@ -87,10 +87,14 @@ namespace cuenca_techdefense
                 GestionInterface.afficherAttention("Sélectionnez un fournisseur à supprimer.");
                 return;
             }
-            if (!GestionInterface.confirmer("Supprimer ce fournisseur ?"))
-                return;
             try
             {
+                int nbProduits = GestionFournisseurs.getNbProduits((int)cbFournisseurs.SelectedValue);
+                string avertissement = nbProduits > 0
+                    ? "Supprimer ce fournisseur ?\nSes " + nbProduits + " produit(s) seront conservés, sans fournisseur."
+                    : "Supprimer ce fournisseur ?";
+                if (!GestionInterface.confirmer(avertissement))
+                    return;
                 GestionFournisseurs.supprimer((int)cbFournisseurs.SelectedValue);
                 GestionInterface.afficherSucces("Fournisseur supprimé.");
                 ChargerFournisseurs();

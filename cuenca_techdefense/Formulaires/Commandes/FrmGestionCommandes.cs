@@ -20,6 +20,47 @@ namespace cuenca_techdefense
         public FrmGestionCommandes()
         {
             InitializeComponent();
+            // Les commandes passées sur le site apparaissent ici : la liste est relue dans la base (Hostinger)
+            // à chaque retour sur la fenêtre et avec la touche F5.
+            this.KeyPreview = true;
+            this.KeyDown += (s, e) => { if (e.KeyCode == Keys.F5) ActualiserListe(false); };
+            this.Activated += (s, e) => { if (_chargee) ActualiserListe(true); };
+        }
+
+        private bool _chargee = false;
+        private bool _actualisationEnCours = false;
+
+        /// <summary>Relit les commandes dans la base en conservant la commande sélectionnée.</summary>
+        /// <param name="silencieux">true : aucune boîte de dialogue en cas d'erreur (évite une boucle de messages au retour sur la fenêtre)</param>
+        private void ActualiserListe(bool silencieux)
+        {
+            if (_actualisationEnCours) return;
+            _actualisationEnCours = true;
+            try
+            {
+                int selection = _idCommandeCourante;
+                ChargerCommandes();
+                if (selection > 0)
+                {
+                    foreach (DataGridViewRow row in dgvCommandes.Rows)
+                    {
+                        if (Convert.ToInt32(row.Cells["id"].Value) == selection)
+                        {
+                            dgvCommandes.CurrentCell = row.Cells[0];
+                            row.Selected = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!silencieux) GestionInterface.afficherErreur(ex);
+            }
+            finally
+            {
+                _actualisationEnCours = false;
+            }
         }
 
         /// <summary>Chargement du formulaire : connexion à la base puis affichage des données.</summary>
@@ -27,6 +68,7 @@ namespace cuenca_techdefense
         {
             GestionBoutique.seConnecter();
             ChargerCommandes();
+            _chargee = true;
         }
 
         #endregion

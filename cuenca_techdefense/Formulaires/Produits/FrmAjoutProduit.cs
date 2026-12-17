@@ -59,6 +59,7 @@ namespace cuenca_techdefense
                     // Gestion virgule/point pour l'affichage
                     txtPrix.Text        = produit["prix"].ToString().Replace(".", ",");
                     txtImage.Text       = produit["image"].ToString();
+                    nudStock.Value      = Math.Min(nudStock.Maximum, Math.Max(0, Convert.ToDecimal(produit["stock"])));
                     if (produit["idCategorie"] != DBNull.Value)
                         cbCategorie.SelectedValue = Convert.ToInt32(produit["idCategorie"]);
                     if (produit["idFournisseur"] != DBNull.Value)
@@ -105,14 +106,14 @@ namespace cuenca_techdefense
                 {
                     GestionProduits.modifier(_idProduit,
                         txtNom.Text.Trim(), txtDescription.Text.Trim(),
-                        prix, txtImage.Text.Trim(), idCategorie, idFournisseur);
+                        prix, txtImage.Text.Trim(), idCategorie, idFournisseur, (int)nudStock.Value);
                     GestionInterface.afficherSucces("Produit modifié avec succès.");
                 }
                 else
                 {
                     GestionProduits.ajouter(
                         txtNom.Text.Trim(), txtDescription.Text.Trim(),
-                        prix, txtImage.Text.Trim(), idCategorie, idFournisseur);
+                        prix, txtImage.Text.Trim(), idCategorie, idFournisseur, (int)nudStock.Value);
                     GestionInterface.afficherSucces("Produit ajouté avec succès.");
                 }
                 this.Close();

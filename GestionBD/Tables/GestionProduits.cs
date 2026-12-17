@@ -15,7 +15,7 @@ namespace GestionBD.MySQL
         public static DataTable getTuples()
         {
             return GestionBoutique.getTuplesRequeteSelect(
-                "SELECT p.id, p.nom, p.description, p.prix, p.image, c.libelle AS categorie, f.nom AS fournisseur, " +
+                "SELECT p.id, p.nom, p.description, p.prix, p.stock, p.image, c.libelle AS categorie, f.nom AS fournisseur, " +
                 "p.idCategorie, p.idFournisseur " +
                 "FROM produit p LEFT JOIN categorie c ON p.idCategorie = c.id " +
                 "LEFT JOIN fournisseur f ON p.idFournisseur = f.id ORDER BY p.id",
@@ -39,7 +39,9 @@ namespace GestionBD.MySQL
         /// <returns></returns>
         public static DataTable getPatronymes()
         {
-            return GestionBoutique.getTuplesRequeteSelect("SELECT id, CONCAT(UPPER(nom),' ',prix) AS Patronyme FROM produit", "TousLesPatronymesProduits");
+            return GestionBoutique.getTuplesRequeteSelect(
+                "SELECT id, CONCAT(UPPER(nom),' - ',prix,' € (stock : ',stock,')') AS Patronyme FROM produit ORDER BY nom",
+                "TousLesPatronymesProduits");
         }
 
         /// <summary>
@@ -49,9 +51,11 @@ namespace GestionBD.MySQL
         public static DataTable rechercher(string motCle)
         {
             return GestionBoutique.getTuplesRequeteSelect(
-                "SELECT p.id, p.nom, p.prix, c.libelle AS categorie, p.description FROM produit p " +
+                "SELECT p.id, p.nom, p.prix, p.stock, c.libelle AS categorie, f.nom AS fournisseur, p.description FROM produit p " +
                 "LEFT JOIN categorie c ON p.idCategorie = c.id " +
-                "WHERE p.nom LIKE @motCle OR p.description LIKE @motCle OR c.libelle LIKE @motCle",
+                "LEFT JOIN fournisseur f ON p.idFournisseur = f.id " +
+                "WHERE p.nom LIKE @motCle OR p.description LIKE @motCle OR c.libelle LIKE @motCle OR f.nom LIKE @motCle " +
+                "ORDER BY p.nom",
                 "RechercheProduits",
                 GestionBoutique.param("@motCle", "%" + motCle + "%"));
         }
@@ -98,11 +102,13 @@ namespace GestionBD.MySQL
         /// <param name="image">Chemin ou nom de l'image</param>
         /// <param name="idCategorie">Identifiant de la catégorie</param>
         /// <param name="idFournisseur">Identifiant du fournisseur</param>
-        public static void ajouter(string nom, string description, decimal prix, string image, int? idCategorie, int? idFournisseur)
+        /// <param name="stock">Quantité disponible en stock</param>
+        public static void ajouter(string nom, string description, decimal prix, string image, int? idCategorie, int? idFournisseur, int stock)
         {
             GestionBoutique.executerRequeteAction(
-                "INSERT INTO produit (nom, description, prix, image, idCategorie, idFournisseur) " +
-                "VALUES (@nom, @description, @prix, @image, @idCategorie, @idFournisseur)",
+                "INSERT INTO produit (nom, description, prix, image, idCategorie, idFournisseur, stock) " +
+                "VALUES (@nom, @description, @prix, @image, @idCategorie, @idFournisseur, @stock)",
+                GestionBoutique.param("@stock", stock),
                 GestionBoutique.param("@nom", nom),
                 GestionBoutique.param("@description", description),
                 GestionBoutique.param("@prix", prix),
@@ -121,11 +127,13 @@ namespace GestionBD.MySQL
         /// <param name="image">Chemin ou nom de l'image</param>
         /// <param name="idCategorie">Identifiant de la catégorie</param>
         /// <param name="idFournisseur">Identifiant du fournisseur</param>
-        public static void modifier(int id, string nom, string description, decimal prix, string image, int? idCategorie, int? idFournisseur)
+        /// <param name="stock">Quantité disponible en stock</param>
+        public static void modifier(int id, string nom, string description, decimal prix, string image, int? idCategorie, int? idFournisseur, int stock)
         {
             GestionBoutique.executerRequeteAction(
                 "UPDATE produit SET nom = @nom, description = @description, prix = @prix, image = @image, " +
-                "idCategorie = @idCategorie, idFournisseur = @idFournisseur WHERE id = @id",
+                "idCategorie = @idCategorie, idFournisseur = @idFournisseur, stock = @stock WHERE id = @id",
+                GestionBoutique.param("@stock", stock),
                 GestionBoutique.param("@nom", nom),
                 GestionBoutique.param("@description", description),
                 GestionBoutique.param("@prix", prix),
@@ -136,15 +144,39 @@ namespace GestionBD.MySQL
         }
 
         /// <summary>
-        /// Supprime un produit
+        /// Supprime un produit, ses lignes de commande et son historique de prix (en cascade, dans une transaction).
         /// </summary>
         /// <param name="id">Identifiant du produit à supprimer</param>
         public static void supprimer(int id)
         {
-            // Remarque : Si l'on veut que la suppression supprime aussi les commandes et lignesCommandes associées
-            // Il faut alors ajouter sur les clés étrangères "ON DELETE CASCADE"
+            GestionBoutique.commencerTransaction();
+            try
+            {
+                GestionBoutique.executerRequeteAction("DELETE FROM lignedecommande WHERE idProduit = @id", GestionBoutique.param("@id", id));
+                supprimerHistorique(id);
+                GestionBoutique.executerRequeteAction("DELETE FROM produit WHERE id = @id", GestionBoutique.param("@id", id));
+                GestionBoutique.validerTransaction();
+            }
+            catch (Exception)
+            {
+                GestionBoutique.annulerTransaction();
+                throw;
+            }
+        }
 
-            GestionBoutique.executerRequeteAction("DELETE FROM produit WHERE id = @id", GestionBoutique.param("@id", id));
+        /// <summary>
+        /// Efface l'historique de prix d'un produit (ignoré si le compte n'a pas ce droit : l'historique est un journal).
+        /// </summary>
+        internal static void supprimerHistorique(int idProduit)
+        {
+            try
+            {
+                GestionBoutique.executerRequeteAction("DELETE FROM historique_prix WHERE idProduit = @id", GestionBoutique.param("@id", idProduit));
+            }
+            catch (Exception ex)
+            {
+                if (!GestionBoutique.objetServeurAbsent(ex) && !GestionBoutique.droitsInsuffisants(ex)) { throw; }
+            }
         }
 
         #endregion

@@ -23,6 +23,8 @@
             this.txtDescription = new System.Windows.Forms.TextBox();
             this.lblPrix = new System.Windows.Forms.Label();
             this.txtPrix = new System.Windows.Forms.TextBox();
+            this.lblStock = new System.Windows.Forms.Label();
+            this.nudStock = new System.Windows.Forms.NumericUpDown();
             this.lblImage = new System.Windows.Forms.Label();
             this.txtImage = new System.Windows.Forms.TextBox();
             this.btnChoixImage = new BoutonTD();
@@ -32,6 +34,7 @@
             this.cbFournisseur = new System.Windows.Forms.ComboBox();
             this.btnValider = new BoutonTD();
             this.btnAnnuler = new BoutonTD();
+            ((System.ComponentModel.ISupportInitialize)(this.nudStock)).BeginInit();
             this.SuspendLayout();
             // 
             // lblNom
@@ -85,9 +88,28 @@
             this.txtPrix.Name = "txtPrix";
             this.txtPrix.Size = new System.Drawing.Size(139, 23);
             this.txtPrix.TabIndex = 2;
-            // 
+            //
+            // lblStock
+            //
+            this.lblStock.AutoSize = true;
+            this.lblStock.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.lblStock.Location = new System.Drawing.Point(392, 274);
+            this.lblStock.Name = "lblStock";
+            this.lblStock.Size = new System.Drawing.Size(52, 23);
+            this.lblStock.TabIndex = 20;
+            this.lblStock.Text = "Stock :";
+            //
+            // nudStock
+            //
+            this.nudStock.Location = new System.Drawing.Point(455, 272);
+            this.nudStock.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            this.nudStock.Name = "nudStock";
+            this.nudStock.Size = new System.Drawing.Size(82, 23);
+            this.nudStock.TabIndex = 21;
+            this.nudStock.Value = new decimal(new int[] { 20, 0, 0, 0 });
+            //
             // lblImage
-            // 
+            //
             this.lblImage.AutoSize = true;
             this.lblImage.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.lblImage.Location = new System.Drawing.Point(35, 321);
@@ -179,6 +201,8 @@
             this.Controls.Add(this.txtDescription);
             this.Controls.Add(this.lblPrix);
             this.Controls.Add(this.txtPrix);
+            this.Controls.Add(this.lblStock);
+            this.Controls.Add(this.nudStock);
             this.Controls.Add(this.lblImage);
             this.Controls.Add(this.txtImage);
             this.Controls.Add(this.btnChoixImage);
@@ -191,6 +215,7 @@
             this.Name = "FrmAjoutProduit";
             this.Text = "Fiche Produit";
             this.Load += new System.EventHandler(this.FrmAjoutProduit_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.nudStock)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
         }
@@ -203,6 +228,8 @@
         private System.Windows.Forms.TextBox  txtDescription;
         private System.Windows.Forms.Label    lblPrix;
         private System.Windows.Forms.TextBox  txtPrix;
+        private System.Windows.Forms.Label    lblStock;
+        private System.Windows.Forms.NumericUpDown nudStock;
         private System.Windows.Forms.Label    lblImage;
         private System.Windows.Forms.TextBox  txtImage;
         private BoutonTD                      btnChoixImage;

@@ -75,15 +75,43 @@ namespace GestionBD.MySQL
         }
 
         /// <summary>
-        /// Supprime une catégorie
+        /// Supprime une catégorie, ses produits et les lignes de commande de ces produits (en cascade, dans une transaction).
         /// </summary>
         /// <param name="id">Identifiant de la catégorie à supprimer</param>
         public static void supprimer(int id)
         {
-            // Remarque : Si l'on veut que la suppression supprime aussi les produits associés
-            // Il faut alors ajouter sur les clés étrangères "ON DELETE CASCADE"
+            GestionBoutique.commencerTransaction();
+            try
+            {
+                DataTable produits = GestionBoutique.getTuplesRequeteSelect(
+                    "SELECT id FROM produit WHERE idCategorie = @id", "ProduitsDeLaCategorie",
+                    GestionBoutique.param("@id", id));
+                int[] ids = new int[produits.Rows.Count];
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    ids[i] = Convert.ToInt32(produits.Rows[i]["id"]);
+                }
+                foreach (int idProduit in ids)
+                {
+                    GestionProduits.supprimer(idProduit);   // transaction imbriquée : comptée, validée à la fin
+                }
+                GestionBoutique.executerRequeteAction("DELETE FROM categorie WHERE id = @id", GestionBoutique.param("@id", id));
+                GestionBoutique.validerTransaction();
+            }
+            catch (Exception)
+            {
+                GestionBoutique.annulerTransaction();
+                throw;
+            }
+        }
 
-            GestionBoutique.executerRequeteAction("DELETE FROM categorie WHERE id = @id", GestionBoutique.param("@id", id));
+        /// <summary>
+        /// Nombre de produits d'une catégorie (affiché dans la confirmation de suppression)
+        /// </summary>
+        public static int getNbProduits(int idCategorie)
+        {
+            return Convert.ToInt32(GestionBoutique.getResultatRequeteScalaire(
+                "SELECT COUNT(*) FROM produit WHERE idCategorie = @id", GestionBoutique.param("@id", idCategorie)));
         }
 
         #endregion

@@ -14,6 +14,13 @@ namespace cuenca_techdefense
         public FrmListeClients()
         {
             InitializeComponent();
+            // F5 : relit les clients dans la base (les comptes créés sur le site apparaissent ici)
+            this.KeyPreview = true;
+            this.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode != Keys.F5) return;
+                try { ChargerClients(); } catch (Exception ex) { GestionInterface.afficherErreur(ex); }
+            };
         }
 
         /// <summary>Chargement du formulaire : connexion à la base puis affichage des données.</summary>
@@ -102,10 +109,14 @@ namespace cuenca_techdefense
                 GestionInterface.afficherAttention("Sélectionnez un client à supprimer.");
                 return;
             }
-            if (!GestionInterface.confirmer("Supprimer ce client ?"))
-                return;
             try
             {
+                int nbCommandes = GestionClients.getNbCommandes((int)cbClients.SelectedValue);
+                string avertissement = nbCommandes > 0
+                    ? "Supprimer ce client ?\nSes " + nbCommandes + " commande(s) et son compte de connexion seront aussi supprimés (le stock sera remis à jour)."
+                    : "Supprimer ce client ?\nSon compte de connexion éventuel sera aussi supprimé.";
+                if (!GestionInterface.confirmer(avertissement))
+                    return;
                 GestionClients.supprimer((int)cbClients.SelectedValue);
                 GestionInterface.afficherSucces("Client supprimé.");
                 ChargerClients();
